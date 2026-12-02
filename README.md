@@ -236,8 +236,9 @@ mode too:
         nup -L *.txt
 
     With `--no-paginate` and one input, which has nothing to put on the
-    right, this option is ignored.  It cannot be used with rows (`-R`,
-    `-C2,2`, `-G`) or PDF output (`-T`, `-o` with `.pdf`).
+    right, and with `-o`, which writes the pages as without it, this
+    option is ignored.  It cannot be used with rows (`-R`, `-C2,2`,
+    `-G`) or PDF output (`-T`).
     `--auto-paginate` is ignored.  The pages are laid out once, for the
     height of the terminal at that time.
 

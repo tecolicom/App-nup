@@ -259,11 +259,22 @@ SH
     is($other->status, 0, 'another pager gets no option of less');
 
     # what makes no sense with one row of pages
-    for my $with ('-R2', '-C2,2', '-G2x2', '-T a4', '-o out.pdf') {
+    for my $with ('-R2', '-C2,2', '-G2x2', '-T a4') {
         isnt(run("-Mup --lateral $with --no-pager -- true")->status, 0,
              "--lateral with $with fails");
     }
-    ok(!-e 'out.pdf', 'no file is written');
+
+    # -o writes the pages as without --lateral
+    use File::Temp ();
+    my $dir = File::Temp::tempdir(CLEANUP => 1);
+    my $out = sub {
+        run("-Mup @_ -o $dir/out.txt -S20 -- seq 100");
+        open my $fh, '<', "$dir/out.txt" or return '';
+        local $/; scalar <$fh>;
+    };
+    my $plain = $out->();
+    isnt($plain, '', '-o writes the text');
+    is($out->('--lateral'), $plain, '--lateral is ignored with -o');
 };
 
 # Test PDF output: a device other than tty is a paper, printed by ansi2pdf
@@ -306,6 +317,8 @@ subtest 'device and output' => sub {
     $pdf->("-T tty -o $dir/e.pdf");
     like   $file->('e.pdf'), qr/hello/, '-T tty -o FILE.pdf writes the text';
     unlike $file->('e.pdf'), qr/%PDF-/, '-T tty -o FILE.pdf is not PDF';
+    $pdf->("--lateral -o $dir/f.pdf");
+    like   $file->('f.pdf'), qr/%PDF-/, '--lateral is ignored with -o FILE.pdf';
     isnt run("-Mup -T nosuch --no-pager -- true")->status, 0,
         'unknown paper fails';
 

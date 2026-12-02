@@ -137,8 +137,9 @@ C<.>, the arrow keys, ESC-( and ESC-), C<H>, C<L>, C<E<lt>> and
 C<E<gt>> are put in C<LESSKEY_CONTENT>.  One input without pages
 makes a column of each line.
 
-It cannot be used with rows (C<-R>, C<-C2,2>, C<-G>) or PDF output,
-and C<--auto-paginate> is ignored.
+It is ignored with C<--output>, which writes the pages as without it.
+It cannot be used with rows (C<-R>, C<-C2,2>, C<-G>) or PDF output
+(C<--device>), and C<--auto-paginate> is ignored.
 
 Without this option, when the output has pages and the pager is
 C<less>, C<j> and C<k>, the down and up arrows, C<d> and C<u>, C<^D>
@@ -452,7 +453,9 @@ sub finalize {
     ## There are no rows and no sheet of paper.
     ##
 
-    my $lateral = $config->{lateral};
+    # -o writes the pages as without it: the row out of the screen is
+    # for the pager
+    my $lateral = defined $output ? undef : $config->{lateral};
     if ($lateral) {
         my $with = defined $config->{row}  ? 'the number of rows (-R, -C, -G)'
                  : $device ne 'tty'        ? 'PDF output (-T, -o)'

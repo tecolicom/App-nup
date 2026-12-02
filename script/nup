@@ -220,8 +220,10 @@ declare -a column_args=(${column_opts[@]+"${column_opts[@]}"})
 # --lateral puts on the right what does not fit the screen: the pages
 # of one input, or the files side by side (the option only goes to
 # up_opts, so look for it there, as for --geometry below)
+# -o writes the pages as without it (up.pm ignores it as well)
 lateral=
 [[ " ${up_opts[*]} " =~ " "(-L|--lateral)" " ]] && lateral=1
+[[ " ${up_opts[*]} " =~ " "(-o|--output)" " ]] && lateral=
 
 # --parallel/-V: forward to ansicolumn via up.pm passthrough
 [[ ${parallel:-} ]] && up_opts+=(-V)
@@ -548,8 +550,9 @@ the ends; C<g> and C<G> go to the first and the last line.
     nup -L *.txt
 
 With C<--no-paginate> and one input, which has nothing to put on the
-right, this option is ignored.  It cannot be used with rows (C<-R>,
-C<-C2,2>, C<-G>) or PDF output (C<-T>, C<-o> with C<.pdf>).
+right, and with C<-o>, which writes the pages as without it, this
+option is ignored.  It cannot be used with rows (C<-R>, C<-C2,2>,
+C<-G>) or PDF output (C<-T>).
 C<--auto-paginate> is ignored.  The pages are laid out once, for the
 height of the terminal at that time.
 
