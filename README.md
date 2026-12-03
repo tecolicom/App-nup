@@ -59,7 +59,7 @@ It provides a convenient way to view files or run commands in
 n-up layout using the [App::optex::up](https://metacpan.org/pod/App%3A%3Aoptex%3A%3Aup) module through `optex`.
 
 <div>
-    <p><img width="750" src="https://raw.githubusercontent.com/tecolicom/App-nup/main/images/nup.png"></p>
+    <p><img width="1000" src="https://raw.githubusercontent.com/tecolicom/App-nup/main/images/nup.png"></p>
 </div>
 
 `nup` automatically detects the mode based on the first argument:

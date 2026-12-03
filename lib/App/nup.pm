@@ -67,7 +67,7 @@ n-up layout using the L<App::optex::up> module through C<optex>.
 
 =begin html
 
-<p><img width="750" src="https://raw.githubusercontent.com/tecolicom/App-nup/main/images/nup.png"></p>
+<p><img width="1000" src="https://raw.githubusercontent.com/tecolicom/App-nup/main/images/nup.png"></p>
 
 =end html
 

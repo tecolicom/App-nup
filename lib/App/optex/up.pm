@@ -230,7 +230,7 @@ Display perldoc output in multiple columns:
 
 =begin html
 
-<p><img width="750" src="https://raw.githubusercontent.com/tecolicom/App-nup/main/images/nup.png">
+<p><img width="1000" src="https://raw.githubusercontent.com/tecolicom/App-nup/main/images/nup.png">
 
 =end html
 
