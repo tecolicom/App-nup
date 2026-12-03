@@ -172,40 +172,28 @@ mode too:
     a pane: the lines are not wrapped, and the right and left arrow keys
     move by one page.
 
-    `nup` also puts the following keys in the `LESSKEY_CONTENT`
-    environment variable, which `less` 661 or later reads.  With three panes on the
-    screen and a `less` older than 710, they are:
+    `nup` also gives these keys to `less` 661 or later:
 
-        h , left      left-scroll         one page to the left
-        l . right     right-scroll        one page to the right
-        H g < K       no-scroll           the left end of the row
-        L G > J       end-scroll          the right end of the row
-        space f j     noaction ESC-) x 3  the next screen
-        down d ^D return
-        b k up u ^U   noaction ESC-( x 3  the previous screen
+        h , left                     one page to the left
+        l . right                    one page to the right
+        space f j d ^D down return   the next screen
+        b k u ^U up                  the previous screen
+        H K g <                      the left end of the row
+        L J G >                      the right end of the row
 
     The pages have the height of the screen, and there is nothing to
-    scroll down to: `j` and `k`, the down and up arrows, `d` and `u`,
-    `^D` and `^U`, and the return key go on to the
-    next and the previous screen, as space and `b` do.
-    `noaction` does nothing and then types the keys after it, here
-    ESC-) three times.  It cannot type the arrow keys, so ESC-) and
-    ESC-( are given the same actions as the right and left arrow.  In
-    `LESSKEY_CONTENT`, they are in one line, joined by `;`, as
-    `h left-scroll;l right-scroll;...`, and space is written `\ `, a
-    backslash and a space.
-    With `less` 710 or later, `l`, `.`, the right arrow and ESC-) are
-    `right-limit-scroll`, which stops at the right end.  A count before
-    `.` is taken for a decimal point of the number by `less`; give it
-    to the right arrow instead, as `3` and the right arrow.
+    scroll down to, so the keys to go down and up go on to the next and
+    the previous screen, as space and `b` do.  The help of `less` on
+    `h` and `H` is then on no key, and `g` and `G` no longer go to the
+    first and the last line, which are on the screen all the time anyway.
+    A count before `.` is taken for a decimal point of the number by
+    `less`; give it to the right arrow instead, as `3` and the right
+    arrow.
 
-    The help of `less` on `h` and `H` is then on no key, and `g` and
-    `G` no longer go to the first and the last line, which are on the
-    screen all the time anyway.
-
-    When `LESSKEY_CONTENT` is set, the keys are added after it, in a
-    `#command` section, so that they win over the same keys there and
-    in `~/.lesskey`; the other keys stay as they are.
+    The keys are put in the `LESSKEY_CONTENT` environment variable.  When
+    it is set, they are added after it, in a `#command` section, so that
+    they win over the same keys there and in `~/.lesskey`; the other keys
+    stay as they are.
 
     `NUP_LESSKEY` gives the keys in place of those of `nup`, in the
     same way, and they do not change with the panes or the `less`.  Set
@@ -213,6 +201,24 @@ mode too:
     is:
 
         export NUP_LESSKEY=
+
+    To write your own, these are the actions `nup` uses, with three panes
+    on the screen:
+
+        left-scroll           one page to the left
+        right-scroll          one page to the right
+        noaction \e)\e)\e)    the next screen
+        noaction \e(\e(\e(    the previous screen
+        no-scroll             the left end of the row
+        end-scroll            the right end of the row
+
+    `noaction` does nothing and then types the keys after it, here
+    ESC-) or ESC-( three times.  It cannot type the arrow keys, so ESC-)
+    and ESC-( are given the same actions as the right and left arrow.
+    With `less` 710 or later, `right-limit-scroll`, which stops at the
+    right end, is used in place of `right-scroll`.  The keys are written
+    in one line, joined by `;`, as `h left-scroll;l right-scroll;...`,
+    and space is written `\ `, a backslash and a space.
 
     The options are added to `NUP_PAGER`, `NUP_PAGE_PAGER` and
     `--pager` as well when the command is `less`; another pager is used
