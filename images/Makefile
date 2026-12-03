@@ -1,6 +1,8 @@
 # Generate screenshot images for documentation.
 # Requires: iTerm2, capture.sh, nup, mdee
 #
+# nup.png is not made here.  It is a screenshot taken by hand.
+#
 # Note: On Retina displays, capture.sh reduces the images to the
 # resolution of a non-Retina display.
 #
@@ -13,14 +15,11 @@
 
 MAN = env -u MANPAGER
 
-IMAGES = nup.png nup-parallel.png nup-grid.png nup-green-board.png mdee.png
+IMAGES = nup-parallel.png nup-grid.png nup-green-board.png mdee.png
 
 .PHONY: all clean
 
 all: $(IMAGES)
-
-nup.png:
-	./capture.sh -o $(CURDIR)/$@ -- '$(MAN) nup man nup'
 
 nup-parallel.png:
 	./capture.sh -o $(CURDIR)/$@ -- 'cd $(CURDIR)/.. && nup script/nup lib/App/optex/up.pm'
