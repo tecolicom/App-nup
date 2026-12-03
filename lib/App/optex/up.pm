@@ -358,10 +358,6 @@ my $config = Getopt::EX::Config->new(
 # The number of panes that the row of --lateral has room for.
 our $LATERAL_PANES = 10000;
 
-# What the less command knows: its version, and whether it has the
-# --align-shift option of the build in tecolicom/tap.  Both are told by
-# one run with --version, since an unknown option does not make less
-# fail, but only gives a message.
 # Add the keys to LESSKEY_CONTENT.  They go after those of the user,
 # in a #command section of their own: the later of the same keys wins,
 # and the keys of ~/.lesskey are read before LESSKEY_CONTENT.
@@ -372,18 +368,22 @@ sub add_lesskey {
     $ENV{LESSKEY_CONTENT} = $user eq '' ? $keys : "$user\n#command\n$keys";
 }
 
+# What the less command knows: its version, and whether it has the
+# --align-shift and --align-record options of the build in
+# tecolicom/tap.  All are told by one run with --version, since an
+# unknown option does not make less fail, but only gives a message.
 sub less_features {
     my $less = shift;
-    my $pid = open(my $fh, '-|') // return (0, 0);
+    my $pid = open(my $fh, '-|') // return (0, 0, 0);
     if ($pid == 0) {
         open STDERR, '>&', \*STDOUT;
         open STDIN, '<', '/dev/null';
-        exec $less, '--align-shift', '--version' or exit 1;
+        exec $less, '--align-shift', '--align-record=-1', '--version' or exit 1;
     }
     my $out = do { local $/; <$fh> } // '';
     close $fh;
-    my($version) = $out =~ /^less (\d+)/m or return (0, 0);
-    ($version, $out !~ /There is no -*align-shift option/);
+    my($version) = $out =~ /^less (\d+)/m or return (0, 0, 0);
+    ($version, map { $out !~ /There is no -*$_\b.* option/ } qw(align-shift align-record));
 }
 
 # Size of a sheet of paper in columns and lines, asked to ansi2pdf.
@@ -531,6 +531,25 @@ sub finalize {
     my $pager        = $config->{pager} //
         ((!$no_page && $ENV{NUP_PAGE_PAGER}) || $ENV{NUP_PAGER} || 'less -F +Gg');
 
+    my($less) = $pager =~ m{^\s*((?:\S*/)?less)(?:\s|$)};
+    my($version, $align_shift, $align_record) =
+        $less && !$config->{'no-pager'} && ($lateral || !$no_page)
+            ? less_features($less) : (0, 0, 0);
+
+    ##
+    ## Pages with less: a search shows the whole page
+    ##
+    ## --align-record=-1 of the build in tecolicom/tap takes the screen
+    ## as a record, which is what space moves by, and shows the record
+    ## from its top instead of the matching line.  The one given by the
+    ## user, in the pager or LESS, is left as it is.
+    ##
+
+    if ($align_record and !$no_page
+        and !grep { /--align-record\b/ } $pager, $ENV{LESS} // '') {
+        $pager .= " --align-record=-1";
+    }
+
     ##
     ## --lateral with less: options and keys
     ##
@@ -550,8 +569,7 @@ sub finalize {
 
     my $lateral_width = max(1, int($term_width / $cols));
 
-    if ($lateral and $pager =~ m{^\s*((?:\S*/)?less)(?:\s|$)}) {
-        my($version, $align_shift) = less_features($1);
+    if ($lateral and $less) {
 
         # +Gg is not for the row: g and G are its keys below, and G,
         # the key of noaction with --align-shift, would come after g
@@ -625,8 +643,7 @@ sub finalize {
     ## and when it is set, these keys are not added.
     ##
 
-    elsif (!$lateral and !$no_page and !defined $ENV{NUP_LESSKEY}
-           and $pager =~ m{^\s*(?:\S*/)?less(?:\s|$)}) {
+    elsif (!$lateral and !$no_page and !defined $ENV{NUP_LESSKEY} and $less) {
         add_lesskey(join ';',
                     "j forw-screen;k back-screen",
                     "\\kd forw-screen;\\ku back-screen",

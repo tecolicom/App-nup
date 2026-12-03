@@ -99,12 +99,16 @@ subtest 'lateral' => sub {
     # less is told not to wrap the lines and to shift by the pane width
     my $bin = File::Temp->newdir;
     open my $fh, '>', "$bin/less" or die;
-    # FAKE_LESS tells the version, and "align-shift" if it has the option
+    # FAKE_LESS tells the version, and "align-shift" and "align-record"
+    # if it has the options
     print $fh <<'SH';
 #!/bin/sh
 case "$*" in *--version*)
     case "$FAKE_LESS" in *align-shift*) ;;
         *) echo 'There is no --align-shift option ("less --help" for help)' ;;
+    esac
+    case "$FAKE_LESS" in *align-record*) ;;
+        *) echo 'There is no --align-record=-1 option ("less --help" for help)' ;;
     esac
     echo "less ${FAKE_LESS%% *} (fake)"
     exit 0 ;;
@@ -217,6 +221,35 @@ SH
              "less $less: options");
         like($out, qr/^KEYS: \Q@{[ $keys->($right, $align) ]}\E$/m,
              "less $less: right is $right" . ($align ? ', space and b by a count' : ''));
+    }
+    # A less that has --align-record shows the whole page by a search.
+    # It is for the pages, and not added when the user gives it.
+    {
+        local $ENV{FAKE_LESS} = '713x align-shift align-record';
+        my $args = sub { (optex('-Mup', @_, @cmd)->run->stdout =~ /^ARGS: (.*)$/m)[0] };
+        is($args->('-C2'), '--file-size --align-record=-1', 'align-record: pages');
+        is($args->('-L', '-S20'),
+           "--file-size --align-record=-1 -S --shift=@{[ $fit->(20) ]} --rscroll=- --align-shift",
+           'align-record: pages in a row');
+        is($args->('-C2', '--no-paginate'), '--file-size', 'align-record: not without pages');
+        is($args->('-C1', '-A'), '--file-size', 'align-record: not with one pane and -A');
+        unlike($args->('-L', '-S20', '--no-paginate'), qr/align-record/,
+               'align-record: not in a row without pages');
+        {
+            local $ENV{NUP_PAGE_PAGER} = 'less --align-record=10';
+            is($args->('-C2'), '--align-record=10', 'align-record: given in the pager');
+        }
+        {
+            local $ENV{LESS} = '-R --align-record=10';
+            is($args->('-C2'), '--file-size', 'align-record: given in LESS');
+        }
+        {
+            local $ENV{NUP_LESSKEY} = '';
+            is($args->('-C2'), '--file-size --align-record=-1',
+               'align-record: not changed by NUP_LESSKEY');
+        }
+        $ENV{FAKE_LESS} = '713x align-shift';
+        is($args->('-C2'), '--file-size', 'align-record: not with a less without it');
     }
     like(optex('-Mup', '-L', "--pager=$bin/less -R", @cmd)->run->stdout,
          qr/^ARGS: -R -S --shift=@{[ $fit->(85) ]} --rscroll=-$/m,
