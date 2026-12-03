@@ -180,9 +180,9 @@ mode too:
         l . right     right-scroll        one page to the right
         H g < K       no-scroll           the left end of the row
         L G > J       end-scroll          the right end of the row
-        space f j     noaction ESC-) x 3  the panes on the screen to the right
+        space f j     noaction ESC-) x 3  the next screen
         down d ^D return
-        b k up u ^U   noaction ESC-( x 3  the panes on the screen to the left
+        b k up u ^U   noaction ESC-( x 3  the previous screen
 
     The pages have the height of the screen, and there is nothing to
     scroll down to: `j` and `k`, the down and up arrows, `d` and `u`,
