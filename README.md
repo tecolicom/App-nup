@@ -174,12 +174,12 @@ mode too:
 
     `nup` also gives these keys to `less` 661 or later:
 
-        h , left                     one page to the left
-        l . right                    one page to the right
+        , h left                     one page to the left
+        . l right                    one page to the right
         space f j d ^D down return   the next screen
         b k u ^U up                  the previous screen
-        H K g <                      the left end of the row
-        L J G >                      the right end of the row
+        < H K g                      the left end of the row
+        > L J G                      the right end of the row
 
     The pages have the height of the screen, and there is nothing to
     scroll down to, so the keys to go down and up go on to the next and
