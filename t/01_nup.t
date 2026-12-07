@@ -36,6 +36,8 @@ BEGIN {
 # The settings of the user are not those of the tests: with NUP_OPTS=-L,
 # every command would have -L and its labels
 delete @ENV{qw(NUP_OPTS NUP_PAGER NUP_PAGE_PAGER NUP_LESSKEY)};
+# nor is the startup file (~/.config/nup/nuprc)
+$ENV{GETOPTEX_NO_USER_SETTINGS} = 'nup';
 
 my $script = File::Spec->rel2abs('script/nup');
 

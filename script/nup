@@ -205,6 +205,15 @@ if [[ ${NUP_OPTS:-} ]]; then
     (( ${#nup_opts[@]} )) && set -- "${nup_opts[@]}" "$@"
 fi
 
+# Startup file of Getopt::EX (~/.config/nup/nuprc): the default options
+# go before NUP_OPTS, and the options defined there are expanded, up
+# to the first --.  Nothing is done without the getoptex command.
+if command -v getoptex >/dev/null 2>&1; then
+    rc_args=$(getoptex expand nup -- "$@") || exit
+    eval "set -- $rc_args"
+    unset rc_args
+fi
+
 . getoptlong.sh OPTS "$@"
 
 # Determine mode: command or file view
