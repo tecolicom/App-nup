@@ -207,6 +207,33 @@ fi
 
 . getoptlong.sh OPTS "$@"
 
+# Determine mode: command or file view
+# Command mode if: -e specified, OR ($1 is not a file AND $1 is a command)
+is_command_mode() {
+    [[ ${exec:-} ]] && return 0
+    [[ -f ${1:-} ]] && return 1
+    command -v "${1:-}" >/dev/null 2>&1
+}
+
+# File view: the options after the file names are of nup as well.
+# The parse stops at a file name; it is taken out, and the rest is
+# parsed again, keeping the values (getoptlong is not initialized).
+file_view=
+if ! is_command_mode "$@"; then
+    file_view=1
+    declare -a files=()
+    # an error is told here, as it may be an option of ansicolumn
+    # given after the files as before version 2
+    getoptlong configure EXIT_ON_ERROR=
+    while (( $# )); do
+        files+=("$1"); shift
+        getoptlong parse "$@" \
+            || die "note: since version 2, options of ansicolumn are given by --ac ... --"
+        eval "$(getoptlong set)"
+    done
+    set -- ${files[@]+"${files[@]}"}
+fi
+
 # --column-opts: up.pm gives the options it does not know to ansicolumn.
 # They are put at the end of up_opts, when the command is run, so that
 # they win over the options nup gives (--mark), and are not taken for
@@ -237,7 +264,7 @@ export LESSANSIENDCHARS="${LESSANSIENDCHARS:-mK}"
 
 # --geometry: up.pm prints the size of the device and exits.  Nothing
 # is read or run; the arguments are taken as those of file view mode,
-# so that the options for ansicolumn count (nup --geometry - --tabstop 4).
+# so that the options for ansicolumn count (nup --geometry --ac --tabstop 4 --).
 if [[ " ${up_opts[*]} " == *" --geometry "* ]]; then
     declare -a cmd=(optex -Mup "${up_opts[@]}" ${column_args[@]+"${column_args[@]}"} -- ansicolumn "$@")
     debug "command: ${cmd[*]}"
@@ -249,14 +276,6 @@ fi
 if (( $# == 0 )) && [[ -t 0 ]]; then
     help
 fi
-
-# Determine mode: command or file view
-# Command mode if: -e specified, OR ($1 is not a file AND $1 is a command)
-is_command_mode() {
-    [[ ${exec:-} ]] && return 0
-    [[ -f ${1:-} ]] && return 1
-    command -v "${1:-}" >/dev/null 2>&1
-}
 
 # Expand command alias (command name + options)
 expand_alias() {
@@ -288,19 +307,16 @@ if [[ -n $textconv && $textconv != none ]] && match_ext "$textconv" "$@"; then
 fi
 
 side_by_side=${parallel:-}
-if is_command_mode "$@"; then
+if [[ ! $file_view ]]; then
     # Command mode: use optex -Mup
     local_cmd="$1"; shift
     declare -a expanded_cmd
     read -ra expanded_cmd <<< "$(expand_alias "$local_cmd")"
     declare -a target=("${expanded_cmd[@]}" "$@")
 else
-    # File view mode: use ansicolumn via optex -Mup.  Only the
-    # arguments before the first option are files; the options after
-    # them are for ansicolumn (nup FILE --tabstop 4).
-    nfiles=0
-    for arg; do [[ $arg == -?* ]] && break; (( ++nfiles )); done
-    (( nfiles > 1 )) && side_by_side=1
+    # File view mode: use ansicolumn via optex -Mup.  The arguments
+    # are the files; the options after them have been taken above.
+    (( $# > 1 )) && side_by_side=1
     declare -a target=(ansicolumn "$@")
     # Syntax highlight, when the command of the highlighter is there:
     # up.pm gives the name to ansicolumn, which reads the files

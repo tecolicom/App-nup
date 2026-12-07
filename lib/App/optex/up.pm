@@ -476,7 +476,8 @@ sub finalize {
         # -P (lines of a page) and -w (columns of a sheet) decide the
         # size of a sheet; ansi2pdf decides the one not given.  They
         # are among the options of this module, or among the arguments
-        # of ansicolumn in file view mode (nup FILE -w 100).
+        # of ansicolumn when it is run directly (optex -Mup ansicolumn FILE
+        # -w 100); nup gives them before ansicolumn.
         my @lists = (\@passthru,
                      @$argv && $argv->[0] eq 'ansicolumn' ? $argv : ());
         my($page)  = grep defined, reverse map take_option($_, 'P', 'page'),  @lists;
