@@ -67,17 +67,21 @@ if it is an existing file, n-up file view mode is used; if it is an
 executable command, n-up command mode is used.  Use `-e` option to
 force command mode when needed.
 
-In file view mode, `nup` stops parsing its own options at the first
-file name and hands the file names and everything after them to
-[ansicolumn](https://metacpan.org/pod/ansicolumn) unchanged.  Options of `ansicolumn` that `nup` does
-not provide can therefore be given after the file names:
+In file view mode, the options of `nup` can be given after the file
+names as well as before them:
 
-    nup -C2 file1.txt file2.txt --tabstop 4
+    nup file1.txt file2.txt -C2
 
-They can be given by `--column-opts` as well, which works in command
-mode too:
+Options of [ansicolumn](https://metacpan.org/pod/ansicolumn) that `nup` does not provide are given by
+`--ac` (`--column-opts`), which works in command mode too:
 
-    nup -C2 --column-opts --tabstop 4 -- file1.txt file2.txt
+    nup -C2 --ac --tabstop 4 -- file1.txt file2.txt
+
+In command mode, the arguments after the command name are those of the
+command, and `nup` does not look at them.
+
+Up to version 1.x, the arguments after the first file name were given
+to `ansicolumn` as they were; give them by `--ac` now.
 
 # OPTIONS
 
@@ -164,8 +168,8 @@ mode too:
     tells that the row can be scrolled in that direction: the triangle is
     filled when there is a page there, and open at the end of the row
     (`◃ 1/12 ▸`).  They are the `%L` and `%R` of the `--label` option
-    of `ansicolumn`; give other marks by `--mark`, after the file names
-    (`--mark RIGHT=>> --mark RIGHT_END=`).
+    of `ansicolumn`; give other marks by its `--mark`
+    (`--ac --mark RIGHT=>> --mark RIGHT_END= --`).
 
     When the pager is `less`, `nup` adds
     `-S --shift=_N_ --rscroll=-` to it, where _N_ is the width of
@@ -591,6 +595,35 @@ With either, `--file-size` can be used in place of `+Gg`:
 
     export NUP_PAGER="less --file-size"
 
+# STARTUP FILE
+
+`nup` reads the startup file of [Getopt::EX](https://metacpan.org/pod/Getopt%3A%3AEX), when the [getoptex](https://metacpan.org/pod/getoptex)
+command is installed with it:
+
+    ~/.config/nup/nuprc
+
+When it does not exist, `~/.config/nuprc` or `~/.nuprc` is read
+instead, the first one found.  `~/.config` is `$XDG_CONFIG_HOME`
+when it is set and not empty.  Options always given and options of
+your own are written there:
+
+    option default -L
+    option --wide -C3 -S100
+
+The default options go before `NUP_OPTS` and the command line, so
+that those win.  Options defined there are expanded up to the first
+`--`, in command mode as well; to leave the arguments of a command as
+they are, put `--` before the command name (`nup -- ls --wide`).
+They are not expanded after the `--` which ends `--ac`; in
+`option default` and `NUP_OPTS`, which go before the command line,
+give options of `ansicolumn` with `=` and without `--`, as
+`--ac=--tabstop=4`.  Set `GETOPTEX_NO_USER_SETTINGS` to `nup` not
+to read the file.
+
+The file is read by `getoptex` in its own process: the section after
+`__PERL5__` runs there, and functions defined in it are not used by
+`nup`.  See ["RC FILE" in getoptex](https://metacpan.org/pod/getoptex#RC-FILE) for how to write the file.
+
 # ENVIRONMENT
 
 ## Read by `nup`
@@ -598,8 +631,11 @@ With either, `--file-size` can be used in place of `+Gg`:
 - `NUP_OPTS`
 
     Options given before those on the command line, separated by spaces,
-    so that the options on the command line take precedence.  This is
-    useful when `nup` is called by another command, as `MANPAGER`:
+    so that the options on the command line take precedence.  The default
+    options of the startup file go before them.  Give options of
+    `ansicolumn` here as `--ac=--tabstop=4`: a `--` here would stop the
+    expansion by the startup file (see ["STARTUP FILE"](#startup-file)).  This is useful when
+    `nup` is called by another command, as `MANPAGER`:
 
         NUP_OPTS=-L man perlfunc
 
@@ -693,7 +729,7 @@ the output is passed through a filter pipeline.
 
 # SEE ALSO
 
-[App::optex::up](https://metacpan.org/pod/App%3A%3Aoptex%3A%3Aup) (bundled), [optex](https://metacpan.org/pod/optex)
+[App::optex::up](https://metacpan.org/pod/App%3A%3Aoptex%3A%3Aup) (bundled), [optex](https://metacpan.org/pod/optex), [getoptex](https://metacpan.org/pod/getoptex), [Getopt::EX](https://metacpan.org/pod/Getopt%3A%3AEX)
 
 # AUTHOR
 
