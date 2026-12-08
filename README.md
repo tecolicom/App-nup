@@ -50,7 +50,7 @@ nup - n-up, multi-column paged output for commands and files
 
 # VERSION
 
-Version 1.27
+Version 2.00
 
 # DESCRIPTION
 
