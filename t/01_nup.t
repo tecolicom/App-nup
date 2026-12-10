@@ -292,14 +292,16 @@ subtest 'highlight' => sub {
     {
         local $ENV{PATH} = "$dir/with:$ENV{PATH}";
         like nup_highlight('script/nup'),
-            qr/-Mup .*--highlight=pandoc .*-- ansicolumn script\/nup$/,
-            'file view asks up.pm for it, pandoc by default';
+            qr/-Mup .*--highlight=pandoc:haddock .*-- ansicolumn script\/nup$/,
+            'file view asks up.pm for it, pandoc:haddock by default';
         like nup_highlight('--highlight script/nup'),
-            qr/--highlight=pandoc /, '--highlight without a name';
+            qr/--highlight=pandoc:haddock /, '--highlight without a name';
+        like nup_highlight('--highlight=pandoc script/nup'),
+            qr/--highlight=pandoc /, '--highlight=pandoc in its own style';
         like nup_highlight('--highlight=sourcehighlight script/nup'),
             qr/--highlight=sourcehighlight /, '--highlight=sourcehighlight';
         like nup_highlight('script/nup cpanfile -w 100'),
-            qr/-Mup .*-w 100 .*--highlight=pandoc .*-- ansicolumn script\/nup cpanfile$/,
+            qr/-Mup .*-w 100 .*--highlight=pandoc:haddock .*-- ansicolumn script\/nup cpanfile$/,
             'the files are given to ansicolumn';
         unlike nup_highlight('--no-highlight script/nup'), qr/highlight/, '--no-highlight';
         like nup_highlight('--no-highlight script/nup'), qr/-- ansicolumn script\/nup$/,
@@ -323,7 +325,7 @@ subtest 'highlight' => sub {
         like nup_highlight('--hi=nosuch:style script/nup'),
             qr/nosuch:style: unknown highlighter/, 'unknown highlighter with a style';
         # --hi is the short name
-        like nup_highlight('--hi script/nup'), qr/--highlight=pandoc /, '--hi';
+        like nup_highlight('--hi script/nup'), qr/--highlight=pandoc:haddock /, '--hi';
         like nup_highlight('--hi=sourcehighlight script/nup'),
             qr/--highlight=sourcehighlight /, '--hi=sourcehighlight';
         like nup_highlight('--no-hi script/nup'),

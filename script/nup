@@ -125,7 +125,7 @@ declare -A OPTS=(
     [         exec | e            # execute command   ]=
     [        alias | %            # command aliases   ]=
     [     textconv |    :         # textconv          ]=pdf,docx,docm,pptx,pptm,xlsx,xlsm,jpg,jpeg
-    [    highlight | hi ?         # syntax highlight  ]=pandoc
+    [    highlight | hi ?         # syntax highlight  ]=pandoc:haddock
     [        pager |    :!        # pager command     ]=
     [       device | T  :>up_opts # output device     ]=
     [       output | o  :>up_opts # output file       ]=
@@ -330,11 +330,13 @@ else
     # Syntax highlight, when the command of the highlighter is there:
     # up.pm gives the name to ansicolumn, which reads the files
     # in its colors (Text::ANSI::Highlight::IO).
-    # $highlight has the name, pandoc when the option is not given
-    # (the initial value); it is empty by --highlight without a name,
-    # and unset by --no-highlight.
+    # $highlight has the name, pandoc in the style haddock when the
+    # option is not given (the initial value); it is empty by
+    # --highlight without a name, and unset by --no-highlight.  The
+    # default style of pandoc, pygments, has yellow, which is hard to
+    # read on a light background, and haddock has none.
     if [[ -v highlight ]]; then
-        : ${highlight:=pandoc}
+        : ${highlight:=pandoc:haddock}
         # a style of the highlighter can be after its name: NAME:STYLE
         [[ -v highlighter[${highlight%%:*}] ]] \
             || { echo "$myname: $highlight: unknown highlighter" >&2; exit 2; }
@@ -729,7 +731,8 @@ are not changed.
 
 I<NAME> is the highlighter:
 
-    pandoc                 pandoc, by its ansi writer (default)
+    pandoc                 pandoc, by its ansi writer (default,
+                           in the style haddock)
     sourcehighlight, gnu   source-highlight of GNU Source-highlight,
                            the colors of less
     skylighting, sky       the skylighting command
@@ -741,6 +744,9 @@ I<NAME> is the highlighter:
 A style of the highlighter can be given after the name and a colon,
 a name of its own or a file: C<--highlight=pandoc:breezedark> for a
 dark screen, C<--hi=gnu:esc256>.  See L<Text::ANSI::Highlight/STYLES>.
+The default is C<pandoc:haddock>: the default style of pandoc,
+C<pygments>, has yellow, which is hard to read on a light background;
+C<--highlight=pandoc> uses it.
 
 Set the one to use in C<NUP_OPTS>:
 

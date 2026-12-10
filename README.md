@@ -378,7 +378,8 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     _NAME_ is the highlighter:
 
-        pandoc                 pandoc, by its ansi writer (default)
+        pandoc                 pandoc, by its ansi writer (default,
+                               in the style haddock)
         sourcehighlight, gnu   source-highlight of GNU Source-highlight,
                                the colors of less
         skylighting, sky       the skylighting command
@@ -390,6 +391,9 @@ to `ansicolumn` as they were; give them by `--ac` now.
     A style of the highlighter can be given after the name and a colon,
     a name of its own or a file: `--highlight=pandoc:breezedark` for a
     dark screen, `--hi=gnu:esc256`.  See ["STYLES" in Text::ANSI::Highlight](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AHighlight#STYLES).
+    The default is `pandoc:haddock`: the default style of pandoc,
+    `pygments`, has yellow, which is hard to read on a light background;
+    `--highlight=pandoc` uses it.
 
     Set the one to use in `NUP_OPTS`:
 
