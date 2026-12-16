@@ -300,14 +300,14 @@ SH
     # -o writes the pages as without --lateral
     use File::Temp ();
     my $dir = File::Temp::tempdir(CLEANUP => 1);
-    my $out = sub {
+    my $written = sub {
         run("-Mup @_ -o $dir/out.txt -S20 -- seq 100");
         open my $fh, '<', "$dir/out.txt" or return '';
         local $/; scalar <$fh>;
     };
-    my $plain = $out->();
+    my $plain = $written->();
     isnt($plain, '', '-o writes the text');
-    is($out->('--lateral'), $plain, '--lateral is ignored with -o');
+    is($written->('--lateral'), $plain, '--lateral is ignored with -o');
 };
 
 # -w (--width) is the width of the screen: the panes are made in it, as
