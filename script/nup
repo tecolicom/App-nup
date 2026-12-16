@@ -106,10 +106,15 @@ quote_args() {
 # its decisions and prints its pipeline.  -d alone gives --debug to
 # up.pm.  The options go after -Mup.
 run_command() {
-    debug 2 "command: $(quote_args "$@")"
-    local -a run=()
+    local -a cmd=("$@") run=()
     local a
-    for a in "$@"; do
+    debug 2 "command: $(quote_args "${cmd[@]}")"
+    while (( $# )); do
+        a=$1; shift
+        # the arguments of the command, after --, are left as they are
+        [[ $a == -- ]] && { run+=(-- "$@"); break; }
+        # textconv converts the files when it is loaded: not by -dn
+        [[ ${dryrun:-} && $a == -Mtextconv ]] && continue
         run+=("$a")
         if [[ $a == -Mup ]]; then
             (( ${debug:-0} > 0 )) && run+=("--debug=$debug")
@@ -117,7 +122,7 @@ run_command() {
         fi
     done
     if [[ ${dryrun:-} ]]; then
-        quote_args "$@"
+        quote_args "${cmd[@]}"
         (( ${debug:-0} > 0 )) || exit 0
         command -v optex >/dev/null 2>&1 || { debug 1 "optex not found"; exit 0; }
     fi
@@ -376,7 +381,7 @@ declare -a optex_mod=()
 if [[ -n $textconv && $textconv != none ]] && match_ext "$textconv" "$@"; then
     optex_mod+=(-Mtextconv)
 fi
-debug 1 "textconv=${optex_mod[*]:-off} (${textconv:-none})"
+debug 1 "textconv=${optex_mod[*]:-off} (${textconv:-none})${optex_mod[*]:+${dryrun:+: not run by -n}}"
 
 side_by_side=${parallel:-}
 if [[ ! $file_view ]]; then

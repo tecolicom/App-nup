@@ -500,6 +500,21 @@ subtest 'debug and dryrun' => sub {
         like $err, qr/^debug: command: optex/m, 'NUP_OPTS=-d with -d: level 2';
     }
 
+    # textconv converts the files in its finalize: it is not run by -dn
+    {
+        require File::Temp;
+        my $dir = File::Temp::tempdir(CLEANUP => 1);
+        open my $fh, '>', "$dir/x.pdf" or die; close $fh;
+        ($out, $err) = nup_debug('-dn', "$dir/x.pdf");
+        like $out, qr/\Aoptex -Mtextconv -Mup /, 'textconv: in the command of nup';
+        like $out, qr/\nansicolumn .*\Q$dir\E\/x\.pdf \\\n/, 'textconv: the file in the pipeline';
+        like $err, qr/^debug: textconv=-Mtextconv .*not run by -n/m, 'textconv: told';
+    }
+
+    # the arguments of the command are left as they are
+    ($out, $err) = nup_debug('-dn', 'echo', '-Mup', '-Mtextconv');
+    like $out, qr/\necho -Mup -Mtextconv \\\n/, 'the arguments of the command';
+
     # without optex: bash and getoptlong.sh alone in PATH
     {
         require File::Temp;
