@@ -512,4 +512,22 @@ subtest 'debug and dryrun' => sub {
     }
 };
 
+# -A with -L: one column has nothing to put on the right, and -L is
+# turned off, so that -A takes the pages away (MANPAGER='nup -A -L')
+subtest 'auto-paginate with lateral' => sub {
+    my $r = run_apart('-Mup --debug=1 --dryrun -A -L -w 80 -- ansicolumn FILE');
+    like $r->stderr, qr/^debug: paginate=0 \(-A with one column\) lateral=0 /m,
+        'one column: no pages, no -L';
+    like $r->stdout, qr/ -C1 .*--no-page /, 'ansicolumn in one column without pages';
+    unlike $r->stdout, qr/--shift/, 'less without the shift';
+    like $r->stdout, qr/--mark LEFT_END= --mark RIGHT_END= FILE/,
+        'no mark of the ends of the row';
+    $r = run_apart('-Mup --debug=1 --dryrun -A -L -w 200 -- ansicolumn FILE');
+    like $r->stderr, qr/^debug: paginate=1 \(--lateral\) lateral=1 /m,
+        'two columns: -L is kept';
+    $r = run_apart('-Mup --debug=1 --dryrun -L -w 80 -- ansicolumn FILE');
+    like $r->stderr, qr/^debug: paginate=1 \(--lateral\) lateral=1 /m,
+        'without -A: -L is kept in one column';
+};
+
 done_testing;

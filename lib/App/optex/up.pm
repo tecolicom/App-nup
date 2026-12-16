@@ -142,7 +142,9 @@ makes a column of each line.
 
 It is ignored with C<--output>, which writes the pages as without it.
 It cannot be used with rows (C<-R>, C<-C2,2>, C<-G>) or PDF output
-(C<--device>), and C<--auto-paginate> is ignored.
+(C<--device>).  With C<--auto-paginate>, when only one column fits,
+it is turned off, and the page mode as well: one column has nothing
+to put on the right.
 
 Without this option, when the output has pages and the pager is
 C<less>, C<j> and C<k>, the down and up arrows, C<d> and C<u>, C<^D>
@@ -618,6 +620,15 @@ sub finalize {
     ##
     ## Pager
     ##
+
+    # -A with --lateral: one column has nothing to put on the right, and
+    # --lateral is turned off, so that -A takes the pages away.  The
+    # marks of the ends of the row (%L and %R of a label) are taken
+    # away as well (MANPAGER='nup -A -L')
+    if ($lateral and $config->{'auto-paginate'} and $cols <= 1) {
+        $lateral = undef;
+        push @passthru, '--mark', 'LEFT_END=', '--mark', 'RIGHT_END=';
+    }
 
     my $border_style = $config->{'border-style'};
     my $no_page      = !$config->{paginate}

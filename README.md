@@ -262,8 +262,9 @@ to `ansicolumn` as they were; give them by `--ac` now.
     right, and with `-o`, which writes the pages as without it, this
     option is ignored.  It cannot be used with rows (`-R`, `-C2,2`,
     `-G`) or PDF output (`-T`).
-    `--auto-paginate` is ignored.  The pages are laid out once, for the
-    height of the terminal at that time.
+    With `-A`, when only one column fits, it is turned off, and the
+    page mode as well (`MANPAGER='nup -A -L'`).  The pages are laid out
+    once, for the height of the terminal at that time.
 
 - **-H**, **--filename**
 
