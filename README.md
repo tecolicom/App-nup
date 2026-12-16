@@ -3,6 +3,10 @@
 
 nup - n-up, multi-column paged output for commands and files
 
+# VERSION
+
+Version 2.01
+
 # SYNOPSIS
 
     nup [ options ] file ...
@@ -47,10 +51,6 @@ nup - n-up, multi-column paged output for commands and files
          --black-board      white on black board
          --green-board      white on green board
          --slate-board      white on dark slate board
-
-# VERSION
-
-Version 2.01
 
 # DESCRIPTION
 

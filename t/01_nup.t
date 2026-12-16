@@ -55,6 +55,27 @@ sub nup_highlight {
     $out;
 }
 
+# The name, the version and the usage, without the headings of the
+# manual, and nothing of a section after them
+subtest 'help' => sub {
+    my $out = `$script --help 2>&1`;
+    like $out, qr/\A\nnup - .*\n\nVersion \d/, 'the name and the version first';
+    like $out, qr/--pane/, 'the options';
+    unlike $out, qr/^(NAME|VERSION|SYNOPSIS|=)/m, 'no headings';
+    unlike $out, qr/^\s*\z/m, 'no empty line at the end';
+
+    require File::Temp;
+    my $dir = File::Temp::tempdir(CLEANUP => 1);
+    open my $in, '<', $script or die;
+    my $text = do { local $/; <$in> };
+    $text =~ s/^=cut$/=head1 EXTRA\n\nNot for help.\n\n=cut/m or die;
+    open my $fh, '>', "$dir/nup" or die;
+    print $fh $text;
+    close $fh;
+    chmod 0755, "$dir/nup";
+    unlike `$dir/nup --help 2>&1`, qr/EXTRA|Not for help/, 'no other section';
+};
+
 subtest 'file view mode (default)' => sub {
     my $out = nup('script/nup cpanfile');
     like $out, qr/optex -Mup/, 'uses optex -Mup';

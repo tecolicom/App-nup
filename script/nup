@@ -15,6 +15,10 @@ define pod <<"=cut"
 
 nup - n-up, multi-column paged output for commands and files
 
+=head1 VERSION
+
+Version 2.01
+
 =head1 SYNOPSIS
 
     nup [ options ] file ...
@@ -59,10 +63,6 @@ nup - n-up, multi-column paged output for commands and files
          --black-board      white on black board
          --green-board      white on green board
          --slate-board      white on dark slate board
-
-=head1 VERSION
-
-Version 2.01
 
 =cut
 
@@ -165,11 +165,10 @@ declare -A OPTS=(
 
 # -h callback: show help from POD
 help() {
-    sed -E \
+    sed -nE \
         -e '/^$/N' \
-        -e 's/^(\n*)=head[0-9]* */\1/' \
-        -e '/^\n*[#=]/d' \
-        -e '/Version/q' \
+        -e '/^\n*=head1 (NAME|VERSION|SYNOPSIS)$/!{ /^\n*=head1/q; }' \
+        -e '/^\n*([#=]|$)/!p' \
         <<< "$pod"
     exit 0
 }
