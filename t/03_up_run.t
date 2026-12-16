@@ -464,4 +464,52 @@ subtest 'highlight' => sub {
 
 like run('-Mup --geometry -- echo hello')->stdout, qr/\A\d+ \d+ tty\n\z/, '--geometry on the terminal';
 
+# --debug=N tells the decisions on stderr, and --dryrun prints the
+# pipeline on stdout and runs nothing
+subtest 'debug and dryrun' => sub {
+    local $ENV{NUP_PAGER} = 'less';
+    my $r = run_apart('-Mup --debug=1 --dryrun -C2 -- ansicolumn FILE');
+    is $r->status, 0, 'dryrun: status 0';
+    like $r->stdout, qr/\Aansicolumn .*-C2 .*FILE \\\n    \| less\b/, 'file view: the pipeline';
+    like $r->stderr, qr/^debug: .*cols=2\b/m, 'the columns';
+    like $r->stderr, qr/^debug: .*device=tty\b/m, 'the device';
+    like $r->stderr, qr/^debug: .*pager=/m, 'the pager';
+    like $r->stderr, qr/^ac_opts: '-C2'$/m, 'ac_opts one by one';
+    unlike $r->stderr, qr/^debug: command:/m, 'no command at level 1';
+
+    like run_apart('-Mup --debug=2 --dryrun -- ansicolumn FILE')->stderr,
+        qr/^debug: command: ansicolumn /m, 'the command at level 2';
+
+    $r = run_apart('-Mup --dryrun -- sh -c "echo RAN >&2"');
+    unlike $r->stderr, qr/RAN/, 'command mode: the command does not run';
+    like $r->stdout, qr/\Ash -c 'echo RAN >&2' \\\n    \| ansicolumn .* \\\n    \| less/,
+        'command mode: the pipeline';
+    is $r->stderr, '', 'no debug lines without --debug';
+
+    $r = run_apart('-Mup --dryrun --no-pager -- ansicolumn FILE');
+    unlike $r->stdout, qr/\|/, 'no pager: one stage';
+
+    $r = run_apart('-Mup --debug=1 --dryrun --geometry -- echo hello');
+    is $r->stdout, '', '--geometry with --dryrun: no size';
+    like $r->stderr, qr/^debug: term=\d+x\d+ /m, '--geometry: the decisions';
+    $r = run_apart('-Mup --debug=1 --geometry -- echo hello');
+    like $r->stdout, qr/\A\d+ \d+ tty\n\z/, '--geometry with --debug: the size';
+    like $r->stderr, qr/^debug: term=/m, '--geometry with --debug: the decisions';
+
+    SKIP: {
+        skip 'no Text::ANSI::Highlight', 3
+            unless eval { require Text::ANSI::Highlight; 1 };
+        local $ENV{TERM_BGCOLOR} = '#FFFFFF';
+        like run_apart('-Mup --debug=1 --dryrun --highlight=pandoc -- ansicolumn FILE')->stderr,
+            qr/^debug: highlight=pandoc io=\d style=ajisai background=light\b/m,
+            'light: ajisai';
+        local $ENV{TERM_BGCOLOR} = '#282C34';
+        like run_apart('-Mup --debug=1 --dryrun --highlight=pandoc -- ansicolumn FILE')->stderr,
+            qr/^debug: highlight=pandoc .*style=hydrangea background=dark\b/m,
+            'dark: hydrangea';
+        like run_apart('-Mup --debug=1 --dryrun --highlight=pandoc:haddock -- ansicolumn FILE')->stderr,
+            qr/^debug: highlight=pandoc .*style=haddock\b/m, 'a style given';
+    }
+};
+
 done_testing;
