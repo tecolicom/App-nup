@@ -520,8 +520,9 @@ subtest 'debug and dryrun' => sub {
         require File::Temp;
         my $bin = File::Temp::tempdir(CLEANUP => 1);
         for my $cmd (qw(bash getoptlong.sh)) {
-            chomp(my $path = `command -v $cmd`);
-            symlink $path, "$bin/$cmd" or die "$cmd: $!";
+            # looked for in PATH: command -v is not a program everywhere
+            my($path) = grep { -x } map { "$_/$cmd" } split /:/, $ENV{PATH};
+            symlink $path // die("$cmd: not found\n"), "$bin/$cmd" or die "$cmd: $!";
         }
         local $ENV{PATH} = "$bin:/usr/bin:/bin";
         SKIP: {
