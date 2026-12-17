@@ -534,4 +534,22 @@ subtest 'debug and dryrun' => sub {
     }
 };
 
+# less shows the Private Use Area characters (the Apple logo U+F8FF at
+# the end of man of macOS) as <U+F8FF>, which breaks the border;
+# LESSUTFCHARDEF makes them printable, unless it is set already
+subtest 'LESSUTFCHARDEF' => sub {
+    my $pua = 'E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p';
+    {
+        local $ENV{LESSUTFCHARDEF};
+        delete $ENV{LESSUTFCHARDEF};
+        my(undef, $err) = nup_debug('-dn', 'script/nup');
+        like($err, qr/^debug: .*LESSUTFCHARDEF=\Q$pua\E$/m, 'default');
+    }
+    {
+        local $ENV{LESSUTFCHARDEF} = 'F8FF:p';
+        my(undef, $err) = nup_debug('-dn', 'script/nup');
+        like($err, qr/^debug: .*LESSUTFCHARDEF=F8FF:p$/m, 'kept as set');
+    }
+};
+
 done_testing;

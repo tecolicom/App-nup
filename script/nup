@@ -337,6 +337,7 @@ lateral=
 # Set defaults for less environment
 export LESS="${LESS:--R}"
 export LESSANSIENDCHARS="${LESSANSIENDCHARS:-mK}"
+export LESSUTFCHARDEF="${LESSUTFCHARDEF:-E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p}"
 
 # --geometry: up.pm prints the size of the device and exits.  Nothing
 # is read or run; the arguments are taken as those of file view mode,
@@ -452,7 +453,7 @@ fi
 
 debug 1 "side_by_side=${side_by_side:-0} paginate=${paginate:-0}" \
         "lateral=${lateral:-0} page_number=${page_number:-0}"
-debug 1 "LESS=$LESS LESSANSIENDCHARS=$LESSANSIENDCHARS"
+debug 1 "LESS=$LESS LESSANSIENDCHARS=$LESSANSIENDCHARS LESSUTFCHARDEF=$LESSUTFCHARDEF"
 debug_list up_opts "${up_opts[@]}"
 debug_list column_args ${column_args[@]+"${column_args[@]}"}
 
@@ -1150,6 +1151,13 @@ Default: C<-R>.  Required for ANSI color sequences.
 
 Default: C<mK>.  Recognizes SGR (C<m>) and erase line (C<K>)
 sequences.
+
+=item C<LESSUTFCHARDEF>
+
+Default: C<E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p>.  Shows the
+characters of the Private Use Area, such as the Apple logo at the end
+of C<man> of macOS, as they are, which C<less> shows as C<< <U+F8FF> >>
+and breaks the border.
 
 =back
 

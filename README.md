@@ -698,6 +698,13 @@ These are set for `less`, when they are not set already:
     Default: `mK`.  Recognizes SGR (`m`) and erase line (`K`)
     sequences.
 
+- `LESSUTFCHARDEF`
+
+    Default: `E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p`.  Shows the
+    characters of the Private Use Area, such as the Apple logo at the end
+    of `man` of macOS, as they are, which `less` shows as `<U+F8FF>`
+    and breaks the border.
+
 `-L` adds its keys to `LESSKEY_CONTENT`, after those already in
 it.  See `-L` in ["General Options"](#general-options).
 
