@@ -703,7 +703,10 @@ These are set for `less`, when they are not set already:
     Default: `E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p`.  Shows the
     characters of the Private Use Area, such as the Apple logo at the end
     of `man` of macOS, as they are, which `less` shows as `<U+F8FF>`
-    and breaks the border.
+    and breaks the border.  If you set `LESSUTFCHARDEF` yourself, it is
+    used instead, so include these ranges in it.  `less` requires the
+    definitions in ascending order of the codepoints, as in
+    `200D:c,E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p`.
 
 `-L` adds its keys to `LESSKEY_CONTENT`, after those already in
 it.  See `-L` in ["General Options"](#general-options).

@@ -1157,7 +1157,10 @@ sequences.
 Default: C<E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p>.  Shows the
 characters of the Private Use Area, such as the Apple logo at the end
 of C<man> of macOS, as they are, which C<less> shows as C<< <U+F8FF> >>
-and breaks the border.
+and breaks the border.  If you set C<LESSUTFCHARDEF> yourself, it is
+used instead, so include these ranges in it.  C<less> requires the
+definitions in ascending order of the codepoints, as in
+C<200D:c,E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p>.
 
 =back
 
