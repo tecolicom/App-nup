@@ -288,6 +288,8 @@ subtest 'marks of --lateral' => sub {
     unlike nup('script/nup'), qr/%[LR]|--mark/, 'no mark without -L';
     unlike nup('script/nup cpanfile'), qr/%[LR]|--mark/, 'no mark without -L, two files';
     unlike nup('-L -F script/nup'), qr/%[LR]|--mark/, 'no mark when -L is turned off';
+    unlike nup('-L --no-lateral script/nup'), qr/%[LR]|--mark/, 'no mark with --no-lateral after -L';
+    like nup('--no-lateral -L script/nup'), $mark, 'the marks with -L after --no-lateral';
     like nup('-L --no-page-number script/nup'), qr/--label 'S= %L%R ' --mark/,
         'the marks without the page number';
     like nup('-L --no-page-number script/nup cpanfile'), qr/--label 'NW= %L%R \@1' --mark/,

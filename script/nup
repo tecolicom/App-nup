@@ -323,9 +323,16 @@ debug 1 "mode=$( [[ $file_view ]] && echo "file view" || echo command ) ($mode_w
 # --lateral puts on the right what does not fit the screen: the pages
 # of one input, or the files side by side (the option only goes to
 # up_opts, so look for it there, as for --geometry below)
-# -o writes the pages as without it (up.pm ignores it as well)
+# -o writes the pages as without it (up.pm ignores it as well); the
+# last of --lateral and --no-lateral counts (-L in NUP_OPTS, and
+# --no-lateral on the command line)
 lateral=
-[[ " ${up_opts[*]} " =~ " "(-L|--lateral)" " ]] && lateral=1
+for _o in ${up_opts[@]+"${up_opts[@]}"}; do
+    case $_o in
+        -L|--lateral) lateral=1 ;;
+        --no-lateral) lateral= ;;
+    esac
+done
 [[ " ${up_opts[*]} " =~ " "(-o|--output)" " ]] && lateral=
 
 # --parallel/-V: forward to ansicolumn via up.pm passthrough
