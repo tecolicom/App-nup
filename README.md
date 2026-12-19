@@ -25,6 +25,7 @@ Version 2.02
      -L  --lateral          pages or files in one row, scrolled sideways
      -H  --filename         show filename headers (default: on)
      -C  --pane=#[,#]       number of columns, and rows (e.g., 2,2)
+     -1 .. -9               same as -C1 .. -C9
      -P  --page=#           page height in lines
      -S  --pane-width=#     pane width (default: 85)
      -w  --width=#          output width
@@ -279,6 +280,10 @@ to `ansicolumn` as they were; give them by `--ac` now.
     Set the number of columns (panes), and the number of rows when it is
     given after a comma.  For example, `-C2` creates 2 columns, and
     `-C2,3` creates 2 columns and 3 rows.
+
+- **-1** .. **-9**
+
+    Same as `-C1` .. `-C9`: `-2` creates 2 columns, as `pr -2` does.
 
 - **-R** _N_, **--row**=_N_
 

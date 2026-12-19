@@ -37,6 +37,7 @@ Version 2.02
      -L  --lateral          pages or files in one row, scrolled sideways
      -H  --filename         show filename headers (default: on)
      -C  --pane=#[,#]       number of columns, and rows (e.g., 2,2)
+     -1 .. -9               same as -C1 .. -C9
      -P  --page=#           page height in lines
      -S  --pane-width=#     pane width (default: 85)
      -w  --width=#          output width
@@ -193,6 +194,15 @@ declare -A OPTS=(
     [     filename | H   >up_opts # show file headers ]=
     [         grid | G  :>up_opts # grid layout       ]=
     [         pane | C  :>up_opts # number of columns ]=
+    [        pane1 | 1   !columns # -C1               ]=
+    [        pane2 | 2   !columns # -C2               ]=
+    [        pane3 | 3   !columns # -C3               ]=
+    [        pane4 | 4   !columns # -C4               ]=
+    [        pane5 | 5   !columns # -C5               ]=
+    [        pane6 | 6   !columns # -C6               ]=
+    [        pane7 | 7   !columns # -C7               ]=
+    [        pane8 | 8   !columns # -C8               ]=
+    [        pane9 | 9   !columns # -C9               ]=
     [          row | R  :>up_opts # number of rows    ]=
     [         page | P  :>up_opts # page height       ]=
     [   pane-width | S  :>up_opts # pane width        ]=
@@ -230,6 +240,14 @@ help() {
 version() {
     echo "$my_version"
     exit 0
+}
+
+# -1 .. -9 callback (pane1 .. pane9): -C1 .. -C9, as -C is passed to
+# up.pm; the number of columns is taken from the name of the option,
+# and --no-pane2 (no value) gives nothing
+columns() {
+    [[ ${2:-} ]] && up_opts+=(-C "${1#pane}")
+    return 0
 }
 
 # --fold/-F callback: disable paginate; --no-fold re-enables
@@ -708,6 +726,10 @@ Use C<--no-filename> to disable.
 Set the number of columns (panes), and the number of rows when it is
 given after a comma.  For example, C<-C2> creates 2 columns, and
 C<-C2,3> creates 2 columns and 3 rows.
+
+=item B<-1> .. B<-9>
+
+Same as C<-C1> .. C<-C9>: C<-2> creates 2 columns, as C<pr -2> does.
 
 =item B<-R> I<N>, B<--row>=I<N>
 

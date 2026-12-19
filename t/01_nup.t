@@ -164,6 +164,17 @@ subtest 'pane option' => sub {
     like $out, qr/-C 2/, 'pane option via short form';
 };
 
+subtest 'digit options' => sub {
+    like nup('-2 date'), qr/-C 2 .*-- date$/, '-2 is -C 2';
+    like nup('-9 date'), qr/-C 9 .*-- date$/, '-9 is -C 9';
+    like nup('-3 -C 2 date'), qr/-C 3 -C 2 .*-- date$/, 'in the order given with -C';
+    like nup('-1 script/nup'), qr/-C 1 .*script\/nup/, 'in the file view';
+    like nup('script/nup -2'), qr/-C 2 .*script\/nup/, 'after a file name';
+    like nup('-e -2 date'), qr/-C 2 .*-- date$/, 'in the command mode';
+    unlike nup('-- -2'), qr/-C 2/, 'not after --';
+    unlike nup('--no-pane2 date'), qr/-C 2/, '--no-pane2 gives nothing';
+};
+
 subtest 'row option' => sub {
     my $out = nup('-R 3 date');
     like $out, qr/-R 3/, 'row option via short form';
