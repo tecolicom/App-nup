@@ -91,7 +91,8 @@ terminal width by this value.
 
 =item B<--bs>=I<STYLE>, B<--border-style>=I<STYLE>
 
-Set the border style for ansicolumn.  Default is C<heavy-box>.
+Set the border style for ansicolumn.  Default is C<heavy-box>, and
+C<none> with C<-A> in one column.
 See L<App::ansicolumn> for available styles.
 
 =item B<--no-paginate>
@@ -107,7 +108,8 @@ command does this automatically).
 =item B<-A>, B<--auto-paginate>
 
 Automatically disable page mode when only one column fits the
-terminal.
+terminal.  The border is not drawn then (C<none>), unless
+C<--bs> is given.
 
 =item B<-L>, B<-->[B<no->]B<lateral>
 
@@ -373,7 +375,7 @@ my $config = Getopt::EX::Config->new(
     'pane-width'   => 85,
     'pane'         => undef,
     'row'          => undef,
-    'border-style' => 'heavy-box',
+    'border-style' => undef,
     'paginate'     => 1,
     'auto-paginate' => undef,
     'lateral'      => undef,
@@ -630,9 +632,13 @@ sub finalize {
         push @passthru, '--mark', 'LEFT_END=', '--mark', 'RIGHT_END=';
     }
 
-    my $border_style = $config->{'border-style'};
     my $no_page      = !$config->{paginate}
         || ($config->{'auto-paginate'} && $cols <= 1 && !$lateral);
+
+    # -A with one column: no pages, and nothing for the border to part,
+    # so it is not drawn (none), unless --bs is given
+    my $border_style = $config->{'border-style'}
+        // ($config->{'auto-paginate'} && $cols <= 1 && !$lateral ? 'none' : 'heavy-box');
 
     # +Gg makes less read all the input first, so that -F and the
     # percentage work.  less 590 has --file-size for this, but the

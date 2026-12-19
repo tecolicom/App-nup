@@ -530,4 +530,17 @@ subtest 'auto-paginate with lateral' => sub {
         'without -A: -L is kept in one column';
 };
 
+# -A with one column: no pages, and no border of the panes either
+# (none), unless --bs is given
+subtest 'auto-paginate without border' => sub {
+    my $r = run_apart('-Mup --dryrun -A -w 80 -- ansicolumn FILE');
+    like $r->stdout, qr/ --bs=none .* -C1 .*--no-page /, 'one column: no border';
+    $r = run_apart('-Mup --dryrun -A --bs=round-box -w 80 -- ansicolumn FILE');
+    like $r->stdout, qr/ --bs=round-box /, 'one column: --bs given is used';
+    $r = run_apart('-Mup --dryrun -A -w 200 -- ansicolumn FILE');
+    like $r->stdout, qr/ --bs=heavy-box /, 'two columns: the border is heavy-box';
+    $r = run_apart('-Mup --dryrun -C1 -w 80 -- ansicolumn FILE');
+    like $r->stdout, qr/ --bs=heavy-box /, 'one column without -A: the border is heavy-box';
+};
+
 done_testing;

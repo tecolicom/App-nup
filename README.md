@@ -164,7 +164,8 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     Automatically disable page mode when only one column fits the
     terminal.  This is useful when using `nup` as `MANPAGER`,
-    where single-column page splitting wastes space.
+    where single-column page splitting wastes space.  The border is not drawn
+    then (`none`), unless `--bs` is given.
 
 - **-L**, **--lateral**
 
@@ -324,7 +325,8 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
 - **--bs**=_STYLE_, **--border-style**=_STYLE_
 
-    Set the border style. Default is `heavy-box`.
+    Set the border style. Default is `heavy-box`, and `none` with
+    `-A` in one column.
 
 - **--ls**=_STYLE_, **--line-style**=_STYLE_
 

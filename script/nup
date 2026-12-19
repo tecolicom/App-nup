@@ -582,7 +582,8 @@ B<--paginate> to re-enable if needed.
 
 Automatically disable page mode when only one column fits the
 terminal.  This is useful when using C<nup> as C<MANPAGER>,
-where single-column page splitting wastes space.
+where single-column page splitting wastes space.  The border is not drawn
+then (C<none>), unless C<--bs> is given.
 
 =item B<-L>, B<--lateral>
 
@@ -750,7 +751,8 @@ without C<--> as C<--column-opts=--tabstop=4>.
 
 =item B<--bs>=I<STYLE>, B<--border-style>=I<STYLE>
 
-Set the border style. Default is C<heavy-box>.
+Set the border style. Default is C<heavy-box>, and C<none> with
+C<-A> in one column.
 
 =item B<--ls>=I<STYLE>, B<--line-style>=I<STYLE>
 
