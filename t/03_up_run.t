@@ -88,16 +88,18 @@ subtest 'pager environment' => sub {
 
 # The Erase Line after a reset takes away the text in the last column
 # of the screen (see RESET SEQUENCE in Term::ANSIColor::Concise): no
-# EL in the output to a pager, unless the user tells otherwise
+# EL in the output to a pager, unless the user tells otherwise.  The
+# border has a background here, for which Term::ANSIColor::Concise
+# puts EL (since 3.09, only for a background)
 subtest 'no erase line for a pager' => sub {
     local %ENV = %ENV;
     delete $ENV{ANSICOLOR_NO_RESET_EL};
-    like(run('-Mup --no-pager -- echo hello')->stdout, qr/\e\[K/,
+    like(run(q(-Mup --no-pager --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
          'erase line without a pager');
-    unlike(run(q(-Mup --pager=cat -- echo hello))->stdout, qr/\e\[K/,
+    unlike(run(q(-Mup --pager=cat --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
            'no erase line with a pager');
     local $ENV{ANSICOLOR_NO_RESET_EL} = 0;
-    like(run(q(-Mup --pager=cat -- echo hello))->stdout, qr/\e\[K/,
+    like(run(q(-Mup --pager=cat --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
          'erase line with ANSICOLOR_NO_RESET_EL=0');
 };
 
