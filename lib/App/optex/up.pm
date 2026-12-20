@@ -849,6 +849,16 @@ sub finalize {
         . " align_record=" . ($align_record ? 1 : 0);
 
     ##
+    ## The Erase Line after a reset takes away the text in the last
+    ## column of the screen, as the right side of the border, in the
+    ## pager which wraps the lines (see RESET SEQUENCE in
+    ## Term::ANSIColor::Concise): the lines are as wide as the screen,
+    ## and do not need it.  The setting of the user is kept.
+    ##
+
+    $ENV{ANSICOLOR_NO_RESET_EL} //= 1 unless $no_pager;
+
+    ##
     ## The command is ansicolumn (file view mode of nup): give it the
     ## options, and filter its output by the pager
     ##

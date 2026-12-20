@@ -726,6 +726,16 @@ These are set for `less`, when they are not set already:
     definitions in ascending order of the codepoints, as in
     `200D:c,E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p`.
 
+- `ANSICOLOR_NO_RESET_EL`
+
+    Default: `1`, when the output goes to a pager.  It is for the colors
+    of the output, not for `less`: the erase line (`ESC[K`) after the
+    end of a color, which [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) puts by default,
+    takes away the character in the last column of the screen, as the
+    right side of the border, when `less` wraps the lines (without
+    `-L`).  The lines of `nup` are as wide as the screen, and do not
+    need it.  See RESET SEQUENCE in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise).
+
 `-L` adds its keys to `LESSKEY_CONTENT`, after those already in
 it.  See `-L` in ["General Options"](#general-options).
 

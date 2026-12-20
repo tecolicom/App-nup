@@ -1199,6 +1199,16 @@ used instead, so include these ranges in it.  C<less> requires the
 definitions in ascending order of the codepoints, as in
 C<200D:c,E000-F8FF:p,F0000-FFFFD:p,100000-10FFFD:p>.
 
+=item C<ANSICOLOR_NO_RESET_EL>
+
+Default: C<1>, when the output goes to a pager.  It is for the colors
+of the output, not for C<less>: the erase line (C<ESC[K>) after the
+end of a color, which L<Term::ANSIColor::Concise> puts by default,
+takes away the character in the last column of the screen, as the
+right side of the border, when C<less> wraps the lines (without
+C<-L>).  The lines of C<nup> are as wide as the screen, and do not
+need it.  See RESET SEQUENCE in L<Term::ANSIColor::Concise>.
+
 =back
 
 C<-L> adds its keys to C<LESSKEY_CONTENT>, after those already in
