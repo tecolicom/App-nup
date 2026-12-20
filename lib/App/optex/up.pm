@@ -32,6 +32,9 @@ when the number of rows is set, as in C<-C2,2>.
 The C<-w> (C<--width>) option of C<ansicolumn>, given to this
 module or to C<ansicolumn>, gives the width in place of the
 terminal: the panes are made in it, with C<--lateral> too.
+In a pane of herdr, the output to C<less> on the alternate screen
+is made a column wider than the terminal, to the right end of the
+pane: see L<nup/Terminal Size>.
 
 Both stdout and stderr are merged and passed through the filter, so
 error messages are also displayed in the multi-column paged output.
@@ -338,6 +341,40 @@ sub term_size {
         @size = GetTerminalSize $tty, $tty;
     }
     @size;
+}
+
+# herdr keeps the last column of a pane for its scroll bar, but not
+# on the alternate screen, where the pane is one column wider than
+# the terminal tells.  Return that width: the width of the pane in the
+# layout of herdr, less its border of a column at each side, when it is
+# one more than the width of the terminal; nothing otherwise, as when
+# herdr cannot tell, or the border is not the one of a column.
+sub herdr_alt_width {
+    my $tty_width = shift;
+    my $id = $ENV{HERDR_PANE_ID} or return;
+    my $json = qx{herdr pane layout --pane @{[ shell_escape($id) ]} 2>/dev/null};
+    return if $? or $json eq '';
+    require JSON::PP;
+    my $data = eval { JSON::PP::decode_json($json) } or return;
+    my($pane) = grep { ($_->{pane_id} // '') eq $id }
+        @{ $data->{result}{layout}{panes} // [] } or return;
+    my $width = ($pane->{rect}{width} // 0) - 2;
+    $width == $tty_width + 1 ? $width : ();
+}
+
+# Whether less shows the output on the alternate screen: not with -X
+# (--no-init), nor with -F (--quit-if-one-screen), which does not
+# switch the screen when the output is in one screen, as it is not
+# known here.  The options are those of the command and of LESS, where
+# the first ones may be written without "-".  A letter after "-" is
+# taken for these options anywhere, in an argument too, so that the
+# screen is not taken for alternate when it may not be.
+sub less_alt_screen {
+    my $pager = shift;
+    for ($pager =~ s/^\s*\S+//r, ' -' . ($ENV{LESS} // '') =~ s/^\s*-?//r) {
+        return 0 if /(?:^|\s)-[^-\s]*[XF]/ or /--(?:no-init|quit-if-one-screen)\b/;
+    }
+    1;
 }
 
 sub shell_escape {
@@ -650,6 +687,20 @@ sub finalize {
     my($version, $align_shift, $align_record) =
         $less && !$config->{'no-pager'} && ($lateral || !$no_page)
             ? less_features($less) : (0, 0, 0);
+
+    ##
+    ## herdr: less on the alternate screen has a column more
+    ##
+    ## The number of columns is the one made for the width of the
+    ## terminal, as the pager is chosen by it.
+    ##
+
+    if ($source eq 'tty' and !$width and $less and !$config->{'no-pager'}
+        and -t STDOUT and less_alt_screen($pager)
+        and my $alt = herdr_alt_width($screen_width)) {
+        debug 1, "herdr: width=$alt on the alternate screen";
+        $term_width = $screen_width = $alt;
+    }
 
     ##
     ## Pages with less: a search shows the whole page

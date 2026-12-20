@@ -533,6 +533,17 @@ to split the screen when the number of rows is set, as in `-C2,2`:
 
 The `-w` option gives the width in place of the terminal.
 
+In a pane of [herdr](https://herdr.dev) (`HERDR_PANE_ID` is set),
+the last column is kept for the scroll bar of herdr, but not on the
+alternate screen, where the pane is one column wider than the terminal
+tells.  When the output goes to `less` on the alternate screen, which
+is not the case with `-X` (`--no-init`) or `-F`
+(`--quit-if-one-screen`) in the pager command or in `LESS`, `nup`
+asks `herdr pane layout` for the width of the pane, and makes the
+output a column wider, to the right end of the pane.  The default
+pager `less -F +Gg` has `-F`: set `NUP_PAGER` to `less` without
+it, as `less +Gg`, for this to work.
+
 # LESS INTEGRATION
 
 `nup` is made to be used with `less`.  It sets environment
