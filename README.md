@@ -335,8 +335,7 @@ to `ansicolumn` as they were; give them by `--ac` now.
     as `frame:rbc` (the right edge, the bottom line and the lines
     between the panes); see [ansicolumn(1)](https://metacpan.org/pod/App%3A%3Aansicolumn).
     The margin between the border and the text is not a part of the style:
-    give `--inset` to **ansicolumn**, as `--ac=--inset=1` for a column on
-    both sides.
+    give `--inset` to **ansicolumn**, as `--ac=--inset=0` for no margin.
 
 - **--ls**=_STYLE_, **--line-style**=_STYLE_
 
@@ -499,9 +498,9 @@ to `ansicolumn` as they were; give them by `--ac` now.
     file is read and no command is run.
 
         $ nup -T a4p --geometry
-        device=pdf width=100 lines=60 panes=1 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=97 height=60
+        device=pdf width=100 lines=60 panes=1 top=1 bottom=1 left=1 center=2 right=1 inset=1,1 span=96 height=60
         $ nup -o nup.pdf -P 80 --geometry
-        device=pdf width=275 lines=80 panes=3 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=88 height=80
+        device=pdf width=275 lines=80 panes=3 top=1 bottom=1 left=1 center=2 right=1 inset=1,1 span=87 height=80
 
     `device` is `tty` or `pdf`, and `width` and `lines` are the size
     of the device in columns and lines.  `panes` is the number of the

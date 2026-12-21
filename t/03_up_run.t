@@ -356,18 +356,18 @@ subtest 'geometry of the panes' => sub {
         unless (qx(ansicolumn --ask-geometry 2>/dev/null) // '') =~ /^top=.* inset=/;
     my $geom = sub { run("-Mup @_ --geometry -- true")->stdout };
     like $geom->('-w80 -C2'),
-        qr/^device=tty width=80 lines=\d+ panes=2 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=37(?: height=\d+)?$/,
+        qr/^device=tty width=80 lines=\d+ panes=2 top=1 bottom=1 left=1 center=2 right=1 inset=1,1 span=36(?: height=\d+)?$/,
         'heavy-box, two panes';
     like $geom->('-w80 -C2 --bs=frame:rbc'),
-        qr/ panes=2 top=0 bottom=1 left=0 center=1 right=1 inset=1,0 span=38(?: |$)/, 'the border style given';
+        qr/ panes=2 top=0 bottom=1 left=0 center=1 right=1 inset=1,1 span=37(?: |$)/, 'the border style given';
     like $geom->('-w80 -C1 -A'),
         qr/ panes=1 top=0 bottom=0 left=0 center=0 right=0 inset=0,0 span=80(?: |$)/, '-A with one column: no border';
     like $geom->('-w80 -C1 -A --bs=none'),
-        qr{ panes=1 .* inset=1,0 span=79(?: |$)}, '--bs=none given: with the margin';
+        qr{ panes=1 .* inset=1,1 span=78(?: |$)}, '--bs=none given: with the margin';
     like $geom->('-w80 -C1 -A --inset=2'),
         qr{ panes=1 .* inset=2,2 span=76(?: |$)}, '--inset given to ansicolumn';
     like $geom->('-w80 -C2 -L'),
-        qr/ panes=2 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=37(?: |$)/, '--lateral: the panes on the screen';
+        qr/ panes=2 top=1 bottom=1 left=1 center=2 right=1 inset=1,1 span=36(?: |$)/, '--lateral: the panes on the screen';
 };
 
 # Test PDF output: a device other than tty is a paper, printed by ansi2pdf

@@ -780,8 +780,7 @@ C<-A> in one column.  A style may be followed by the parts to draw,
 as C<frame:rbc> (the right edge, the bottom line and the lines
 between the panes); see L<ansicolumn(1)|App::ansicolumn>.
 The margin between the border and the text is not a part of the style:
-give C<--inset> to B<ansicolumn>, as C<--ac=--inset=1> for a column on
-both sides.
+give C<--inset> to B<ansicolumn>, as C<--ac=--inset=0> for no margin.
 
 =item B<--ls>=I<STYLE>, B<--line-style>=I<STYLE>
 
@@ -956,9 +955,9 @@ border in them, as C<key=value> separated by spaces, and exit.  No
 file is read and no command is run.
 
     $ nup -T a4p --geometry
-    device=pdf width=100 lines=60 panes=1 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=97 height=60
+    device=pdf width=100 lines=60 panes=1 top=1 bottom=1 left=1 center=2 right=1 inset=1,1 span=96 height=60
     $ nup -o nup.pdf -P 80 --geometry
-    device=pdf width=275 lines=80 panes=3 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=88 height=80
+    device=pdf width=275 lines=80 panes=3 top=1 bottom=1 left=1 center=2 right=1 inset=1,1 span=87 height=80
 
 C<device> is C<tty> or C<pdf>, and C<width> and C<lines> are the size
 of the device in columns and lines.  C<panes> is the number of the
