@@ -969,7 +969,9 @@ They are not printed with an B<ansicolumn> without the option.
 
 For a paper, the size is that of a sheet, which follows C<-T>, C<-o>,
 C<-P>, C<-w>, the number of rows and C<--pdf-opts>.  For the terminal,
-it is the size of the terminal, or the width given by C<-w>.  This
+it is the size of the terminal, or the width given by C<-w>, and in
+herdr, with B<less> on the alternate screen, the column more which
+B<nup> uses there: it is the size for the output to the terminal.  This
 is for a program that formats text before giving it to C<nup>, as
 L<mdee(1)|App::mdee> does.
 

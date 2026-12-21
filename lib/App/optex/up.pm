@@ -205,7 +205,9 @@ pane, as C<key=value> separated by spaces (see L<nup(1)|App::nup> for
 the keys), and exit without running the command.  For a paper, the size is that of a sheet, which follows
 C<--device>, C<--output>, C<--page>, C<--width>, the number of rows
 and C<--pdf-opts>.  For the terminal, it is the size of the terminal,
-or the width given by C<-w>.
+or the width given by C<-w>, and in herdr, with B<less> on the
+alternate screen, the column more which nup uses there: it is the
+size for the output to the terminal.
 
 =item B<--debug>=I<LEVEL>
 
@@ -646,9 +648,6 @@ sub finalize {
     debug 1, "pane_width=$pane_width cols=$cols rows=" . ($rows // '-')
         . " height=" . ($height // '-');
 
-    # --geometry runs no pager: the size is not that of the alternate
-    # screen of less (see herdr below), and less is not asked its version
-    $config->{'no-pager'} = 1 if $config->{geometry};
 
     ##
     ## Pager
@@ -689,8 +688,10 @@ sub finalize {
     ## terminal, as the pager is chosen by it.
     ##
 
+    # --geometry tells the width of the output to the terminal, which
+    # is not where its own output goes
     if ($source eq 'tty' and !$width and $less and !$config->{'no-pager'}
-        and -t STDOUT and less_alt_screen($pager)
+        and ($config->{geometry} || -t STDOUT) and less_alt_screen($pager)
         and my $alt = herdr_alt_width($screen_width)) {
         debug 1, "herdr: width=$alt on the alternate screen";
         $term_width = $screen_width = $alt;

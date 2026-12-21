@@ -512,7 +512,9 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     For a paper, the size is that of a sheet, which follows `-T`, `-o`,
     `-P`, `-w`, the number of rows and `--pdf-opts`.  For the terminal,
-    it is the size of the terminal, or the width given by `-w`.  This
+    it is the size of the terminal, or the width given by `-w`, and in
+    herdr, with **less** on the alternate screen, the column more which
+    **nup** uses there: it is the size for the output to the terminal.  This
     is for a program that formats text before giving it to `nup`, as
     [mdee(1)](https://metacpan.org/pod/App%3A%3Amdee) does.
 
