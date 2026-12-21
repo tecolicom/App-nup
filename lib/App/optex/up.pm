@@ -662,16 +662,13 @@ sub finalize {
         push @passthru, '--mark', 'LEFT_END=', '--mark', 'RIGHT_END=';
     }
 
-    my $no_page      = !$config->{paginate}
-        || ($config->{'auto-paginate'} && $cols <= 1 && !$lateral);
-
     # -A with one column: no pages, and nothing for the border to part,
     # so it is not drawn (none), unless --bs is given, and its margin is
     # not taken (--inset=0), to use the whole width
-    my $no_border    = !defined $config->{'border-style'}
-        && $config->{'auto-paginate'} && $cols <= 1 && !$lateral;
-    my $border_style = $config->{'border-style'}
-        // ($no_border ? 'none' : 'heavy-box');
+    my $single       = $config->{'auto-paginate'} && $cols <= 1 && !$lateral;
+    my $no_page      = !$config->{paginate} || $single;
+    my @border       = defined $config->{'border-style'} ? "--bs=$config->{'border-style'}"
+                     : $single ? ('--bs=none', '--inset=0') : '--bs=heavy-box';
 
     # +Gg makes less read all the input first, so that -F and the
     # percentage work.  less 590 has --file-size for this, but the
@@ -831,10 +828,9 @@ sub finalize {
     ## pages in one row.
     ##
 
-    my @ac_opts = ("--bs=$border_style", "--cm=BORDER=L13", "-DBP",
+    my @ac_opts = (@border, "--cm=BORDER=L13", "-DBP",
                    $lateral ? ("-w" . $lateral_width * $LATERAL_PANES, "-S$lateral_width")
                             : ("-w$term_width", "-C$cols"));
-    push @ac_opts, "--inset=0"        if $no_border;
     push @ac_opts, "--height=$height" if defined $height;
     push @ac_opts, "--no-page"        if $no_page;
     # on paper, ansi2pdf puts the text in the order of the panes, told
