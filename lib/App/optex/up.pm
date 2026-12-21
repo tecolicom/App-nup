@@ -199,9 +199,10 @@ fill the sheet.  The default is 60 lines on a sheet.
 
 =item B<--geometry>
 
-Print the size of the device in columns and lines and its kind,
-C<tty> or C<pdf>, as C<206 60 pdf>, and exit without running the
-command.  For a paper, the size is that of a sheet, which follows
+Print the kind of the device, C<tty> or C<pdf>, its size in columns
+and lines, the number of the panes, and the border and the width of a
+pane, as C<key=value> separated by spaces (see L<nup(1)|App::nup> for
+the keys), and exit without running the command.  For a paper, the size is that of a sheet, which follows
 C<--device>, C<--output>, C<--page>, C<--width>, the number of rows
 and C<--pdf-opts>.  For the terminal, it is the size of the terminal,
 or the width given by C<-w>.
@@ -645,16 +646,9 @@ sub finalize {
     debug 1, "pane_width=$pane_width cols=$cols rows=" . ($rows // '-')
         . " height=" . ($height // '-');
 
-    ##
-    ## --geometry: print the size and the kind of the device, and exit
-    ##
-
-    if ($config->{geometry}) {
-        exit 0 if $config->{dryrun};
-        my $lines = $ansi2pdf ? $height * ($rows || 1) : $term_height;
-        say join ' ', $term_width, $lines, $ansi2pdf ? 'pdf' : 'tty';
-        exit 0;
-    }
+    # --geometry runs no pager: the size is not that of the alternate
+    # screen of less (see herdr below), and less is not asked its version
+    $config->{'no-pager'} = 1 if $config->{geometry};
 
     ##
     ## Pager
@@ -842,6 +836,25 @@ sub finalize {
     # where they start, so that a pane is selected as a whole in a PDF
     push @ac_opts, "--pane-osc"       if $ansi2pdf;
     push @ac_opts, @passthru;
+
+    ##
+    ## --geometry: print the kind and the size of the device, the
+    ## number of the panes, and the border and the width of a pane as
+    ## ansicolumn tells them by --ask-geometry, with the options above
+    ## (an older ansicolumn tells nothing), as key=value, and exit
+    ##
+
+    if ($config->{geometry}) {
+        exit 0 if $config->{dryrun};
+        my $lines = $ansi2pdf ? $height * ($rows || 1) : $term_height;
+        my $ask = join ' ', quote_args('ansicolumn', @ac_opts, '--ask-geometry');
+        my %ac = map { /^(\w+)=(.*)/ } split ' ', qx($ask </dev/null 2>/dev/null) // '';
+        say join ' ', 'device=' . ($ansi2pdf ? 'pdf' : 'tty'),
+            "width=$term_width", "lines=$lines", "panes=$cols",
+            map { defined $ac{$_} ? "$_=$ac{$_}" : () }
+                qw(top bottom left center right span height);
+        exit 0;
+    }
 
     my $no_pager = $config->{'no-pager'} || $pager eq '';
     debug 1, "pager=" . ($no_pager ? '-' : $pager)
