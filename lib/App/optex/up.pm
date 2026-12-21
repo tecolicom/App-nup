@@ -112,7 +112,7 @@ command does this automatically).
 
 Automatically disable page mode when only one column fits the
 terminal.  The border is not drawn then (C<none>), unless
-C<--bs> is given.
+C<--bs> is given, and the text takes the whole width.
 
 =item B<-L>, B<-->[B<no->]B<lateral>
 
@@ -666,9 +666,12 @@ sub finalize {
         || ($config->{'auto-paginate'} && $cols <= 1 && !$lateral);
 
     # -A with one column: no pages, and nothing for the border to part,
-    # so it is not drawn (none), unless --bs is given
+    # so it is not drawn (none), unless --bs is given, and its margin is
+    # not taken (--inset=0), to use the whole width
+    my $no_border    = !defined $config->{'border-style'}
+        && $config->{'auto-paginate'} && $cols <= 1 && !$lateral;
     my $border_style = $config->{'border-style'}
-        // ($config->{'auto-paginate'} && $cols <= 1 && !$lateral ? 'none' : 'heavy-box');
+        // ($no_border ? 'none' : 'heavy-box');
 
     # +Gg makes less read all the input first, so that -F and the
     # percentage work.  less 590 has --file-size for this, but the
@@ -831,6 +834,7 @@ sub finalize {
     my @ac_opts = ("--bs=$border_style", "--cm=BORDER=L13", "-DBP",
                    $lateral ? ("-w" . $lateral_width * $LATERAL_PANES, "-S$lateral_width")
                             : ("-w$term_width", "-C$cols"));
+    push @ac_opts, "--inset=0"        if $no_border;
     push @ac_opts, "--height=$height" if defined $height;
     push @ac_opts, "--no-page"        if $no_page;
     # on paper, ansi2pdf puts the text in the order of the panes, told
@@ -853,7 +857,7 @@ sub finalize {
         say join ' ', 'device=' . ($ansi2pdf ? 'pdf' : 'tty'),
             "width=$term_width", "lines=$lines", "panes=$cols",
             map { defined $ac{$_} ? "$_=$ac{$_}" : () }
-                qw(top bottom left center right span height);
+                qw(top bottom left center right inset span height);
         exit 0;
     }
 

@@ -30,7 +30,7 @@ like(run('-Mup --no-pager -- echo hello')->stdout, qr/hello/, '-Mup echo hello')
 # Test column layout by checking data distribution
 # With -C2 -P8, 1..10 should split into two columns (1-8 and 9-10)
 subtest 'column layout' => sub {
-    my $out = optex('-Mup', '--no-pager', '-C2', '-P8', '--bs=none', '--',
+    my $out = optex('-Mup', '--no-pager', '-C2', '-P8', '--bs=none', '--inset=0', '--',
                     'perl', '-e', 'print "$_\n" for 1..10')->run->stdout;
     like($out, qr/^.*\b1\b.*\b9\b.*$/m, '1 and 9 on same line (2 columns)');
     like($out, qr/^.*\b2\b.*\b10\b.*$/m, '2 and 10 on same line (2 columns)');
@@ -50,7 +50,7 @@ isnt(run('-Mup -C,2 --no-pager -- true')->status, 0, '-C,2 fails');
 isnt(run('-Mup -C2.2 --no-pager -- true')->status, 0, '-C2.2 fails');
 isnt(run('-Mup -C2x2 --no-pager -- true')->status, 0, '-C2x2 fails');
 subtest 'rows by -C' => sub {
-    my @opt = ('--no-pager', '--bs=none', '--', 'perl', '-e', 'print "$_\n" for 1..40');
+    my @opt = ('--no-pager', '--bs=none', '--inset=0', '--', 'perl', '-e', 'print "$_\n" for 1..40');
     my $c = optex('-Mup', '-C2,2', @opt)->run->stdout;
     my $g = optex('-Mup', '-G2x2', @opt)->run->stdout;
     is($c, $g, '-C2,2 is the same as -G2x2');
@@ -107,7 +107,7 @@ subtest 'no erase line for a pager' => sub {
 subtest 'lateral' => sub {
     use File::Temp ();
     my @cmd = ('--', 'perl', '-e', 'print "$_\n" for 1..40');
-    my @opt = ('--no-pager', '--bs=none', '-S20', '-P8');
+    my @opt = ('--no-pager', '--bs=none', '--inset=0', '-S20', '-P8');
     my $out = optex('-Mup', '--lateral', @opt, @cmd)->run->stdout;
     is(($out =~ tr/\n//), 8, 'five pages of 8 lines are one row of 8 lines');
     like($out, qr/^.*\b1\b.*\b9\b.*\b17\b.*\b25\b.*\b33\b.*$/m,
@@ -331,7 +331,7 @@ SH
 # in that of the terminal, with --lateral too
 subtest 'width by -w' => sub {
     my @cmd = ('--', 'perl', '-e', 'print "$_\n" for 1..40');
-    my @opt = ('--no-pager', '--bs=none', '-P8');
+    my @opt = ('--no-pager', '--bs=none', '--inset=0', '-P8');
     my $width = sub {
         my $out = optex('-Mup', @_)->run->stdout;
         my($max) = sort { $b <=> $a } map length, split /\n/, $out;
@@ -352,18 +352,22 @@ subtest 'width by -w' => sub {
 # --geometry tells the border and the panes as well, by ansicolumn
 # --ask-geometry, with the options which nup gives to ansicolumn
 subtest 'geometry of the panes' => sub {
-    plan skip_all => 'ansicolumn does not have --ask-geometry'
-        unless (qx(ansicolumn --ask-geometry 2>/dev/null) // '') =~ /^top=/;
+    plan skip_all => 'ansicolumn does not have --inset'
+        unless (qx(ansicolumn --ask-geometry 2>/dev/null) // '') =~ /^top=.* inset=/;
     my $geom = sub { run("-Mup @_ --geometry -- true")->stdout };
     like $geom->('-w80 -C2'),
-        qr/^device=tty width=80 lines=\d+ panes=2 top=1 bottom=1 left=2 center=3 right=1 span=37(?: height=\d+)?$/,
+        qr/^device=tty width=80 lines=\d+ panes=2 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=37(?: height=\d+)?$/,
         'heavy-box, two panes';
     like $geom->('-w80 -C2 --bs=frame:rbc'),
-        qr/ panes=2 top=0 bottom=1 left=0 center=2 right=1 span=38(?: |$)/, 'the border style given';
+        qr/ panes=2 top=0 bottom=1 left=0 center=1 right=1 inset=1,0 span=38(?: |$)/, 'the border style given';
     like $geom->('-w80 -C1 -A'),
-        qr/ panes=1 top=0 bottom=0 left=0 center=0 right=0 span=80(?: |$)/, '-A with one column: no border';
+        qr/ panes=1 top=0 bottom=0 left=0 center=0 right=0 inset=0,0 span=80(?: |$)/, '-A with one column: no border';
+    like $geom->('-w80 -C1 -A --bs=none'),
+        qr{ panes=1 .* inset=1,0 span=79(?: |$)}, '--bs=none given: with the margin';
+    like $geom->('-w80 -C1 -A --inset=2'),
+        qr{ panes=1 .* inset=2,2 span=76(?: |$)}, '--inset given to ansicolumn';
     like $geom->('-w80 -C2 -L'),
-        qr/ panes=2 top=1 bottom=1 left=2 center=3 right=1 span=37(?: |$)/, '--lateral: the panes on the screen';
+        qr/ panes=2 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=37(?: |$)/, '--lateral: the panes on the screen';
 };
 
 # Test PDF output: a device other than tty is a paper, printed by ansi2pdf

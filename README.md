@@ -166,7 +166,7 @@ to `ansicolumn` as they were; give them by `--ac` now.
     Automatically disable page mode when only one column fits the
     terminal.  This is useful when using `nup` as `MANPAGER`,
     where single-column page splitting wastes space.  The border is not drawn
-    then (`none`), unless `--bs` is given.
+    then (`none`), unless `--bs` is given, and the text takes the whole width.
 
 - **-L**, **--lateral**
 
@@ -496,18 +496,19 @@ to `ansicolumn` as they were; give them by `--ac` now.
     file is read and no command is run.
 
         $ nup -T a4p --geometry
-        device=pdf width=100 lines=60 panes=1 top=1 bottom=1 left=2 center=3 right=1 span=97 height=60
+        device=pdf width=100 lines=60 panes=1 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=97 height=60
         $ nup -o nup.pdf -P 80 --geometry
-        device=pdf width=275 lines=80 panes=3 top=1 bottom=1 left=2 center=3 right=1 span=88 height=80
+        device=pdf width=275 lines=80 panes=3 top=1 bottom=1 left=1 center=2 right=1 inset=1,0 span=88 height=80
 
     `device` is `tty` or `pdf`, and `width` and `lines` are the size
     of the device in columns and lines.  `panes` is the number of the
     panes in a row.  The rest are told by **ansicolumn --ask-geometry**
     (see [ansicolumn(1)](https://metacpan.org/pod/App%3A%3Aansicolumn)), with the options which **nup**
     gives to it: the lines of the top and the bottom of the border
-    (`top`, `bottom`), the columns of its left and right edges and
-    between the panes (`left`, `right`, `center`), the width of a pane
-    inside the border (`span`) and the height of a page (`height`).
+    (`top`, `bottom`), the columns of the lines on its left and right
+    edges and between the panes (`left`, `right`, `center`), the margin
+    on the left and the right of the text (`inset`), the width of a pane
+    inside them (`span`) and the height of a page (`height`).
     They are not printed with an **ansicolumn** without the option.
 
     For a paper, the size is that of a sheet, which follows `-T`, `-o`,
