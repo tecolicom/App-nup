@@ -331,7 +331,9 @@ to `ansicolumn` as they were; give them by `--ac` now.
 - **--bs**=_STYLE_, **--border-style**=_STYLE_
 
     Set the border style. Default is `heavy-box`, and `none` with
-    `-A` in one column.
+    `-A` in one column.  A style may be followed by the parts to draw,
+    as `frame:rbc` (the right edge, the bottom line and the lines
+    between the panes); see [ansicolumn](https://metacpan.org/pod/ansicolumn).
 
 - **--ls**=_STYLE_, **--line-style**=_STYLE_
 
