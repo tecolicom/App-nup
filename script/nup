@@ -784,8 +784,7 @@ without C<--> as C<--column-opts=--tabstop=4>.
 
 Set the border style. Default is C<heavy-box>, and C<none> with
 C<-A> in one column.  A style may be followed by the parts to draw,
-as C<frame:rbc> (the right edge, the bottom line and the lines
-between the panes); see L<ansicolumn(1)|App::ansicolumn>.
+as C<frame:bc> (the bottom line and the lines between the panes); see L<ansicolumn(1)|App::ansicolumn>.
 The margin between the border and the text is not a part of the style:
 give C<--inset> to B<ansicolumn>, as C<--ac=--inset=0> for no margin.
 
