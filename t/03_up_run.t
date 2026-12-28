@@ -307,10 +307,10 @@ SH
         local $ENV{NUP_PAGER};
         delete $ENV{NUP_PAGER};
         like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
-             qr/^ARGS: -F -S --shift=@{[ $fit->(20) ]} --rscroll=-$/m,
+             qr/^ARGS: -S --shift=@{[ $fit->(20) ]} --rscroll=-$/m,
              '--lateral: no +Gg in the default pager');
         like(optex('-Mup', '-S20', @cmd)->run->stdout,
-             qr/^ARGS: -F \+Gg$/m, '+Gg stays without --lateral');
+             qr/^ARGS: \+Gg$/m, '+Gg stays without --lateral');
     }
     like(optex('-Mup', '--lateral', '-C4', @cmd)->run->stdout,
          qr/^ARGS: --file-size -S --shift=@{[ $pane->(4) ]} --rscroll=-$/m,

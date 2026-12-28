@@ -40,7 +40,7 @@ Both stdout and stderr are merged and passed through the filter, so
 error messages are also displayed in the multi-column paged output.
 
 The pager command is taken from the C<NUP_PAGER> environment variable
-if set, otherwise defaults to C<less -F +Gg>.  When page mode is
+if set, otherwise defaults to C<less +Gg>.  When page mode is
 active, the C<NUP_PAGE_PAGER> environment variable is consulted
 first.
 The environment variables are named after the L<nup> command, a
@@ -48,10 +48,9 @@ wrapper for this module.  The C<PAGER> variable is not used to avoid
 an infinite loop when C<PAGER> is set to C<nup>.  Use the C<--pager>
 option to specify a different pager on the command line.
 
-The C<-F> option causes C<less> to exit immediately if the output
-fits on one screen.  C<+Gg> causes C<less> to read all input before
-displaying, which may take time for large output, but prevents empty
-trailing pages from being shown.
+C<+Gg> causes C<less> to read all input before displaying, which may
+take time for large output, but prevents empty trailing pages from
+being shown.
 The C<--file-size> option of C<less> 590 (June 2021) and later does
 the same as C<+Gg>; it is not the default because older versions,
 such as the C<less> 581 that comes with macOS, do not have it and
@@ -162,7 +161,7 @@ C<NUP_LESSKEY> is set.
 
 Set the pager command, overriding the environment variables.
 Default is C<NUP_PAGE_PAGER> (page mode only), C<NUP_PAGER>, or
-C<less -F +Gg>.
+C<less +Gg>.
 
 =item B<--no-pager>
 
@@ -673,11 +672,11 @@ sub finalize {
     my @border       = defined $config->{'border-style'} ? "--bs=$config->{'border-style'}"
                      : $single ? ('--bs=none', '--inset=0') : '--bs=heavy-box';
 
-    # +Gg makes less read all the input first, so that -F and the
-    # percentage work.  less 590 has --file-size for this, but the
+    # +Gg makes less read all the input first, so that the
+    # percentage works.  less 590 has --file-size for this, but the
     # less 581 of macOS does not: +Gg is the default.
     my $pager        = $config->{pager} //
-        ((!$no_page && $ENV{NUP_PAGE_PAGER}) || $ENV{NUP_PAGER} || 'less -F +Gg');
+        ((!$no_page && $ENV{NUP_PAGE_PAGER}) || $ENV{NUP_PAGER} || 'less +Gg');
 
     my($less) = $pager =~ m{^\s*((?:\S*/)?less)(?:\s|$)};
     my($version, $align_shift, $align_record) =
