@@ -23,7 +23,7 @@ Version 2.06
      -F  --no-paginate      disable page mode
      -A  --auto-paginate    auto disable page mode for single column
      -L  --lateral          pages or files in one row, scrolled sideways
-     -H  --filename         show filename headers (default: on)
+     -H  --filename[=path]  file name, or path, on border (default: on)
      -C  --pane=#[,#]       number of columns, and rows (e.g., 2,2)
      -1 .. -9               same as -C1 .. -C9
      -P  --page=#           page height in lines
@@ -149,9 +149,7 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     Without this option, the files are shown one after another, each in
     pages of its own as a single file is, starting on a new row.  The name
-    of the file is on the top border of each page, or of each pane with
-    `--lateral`, unless `--no-filename` is given.  It is not shown
-    without a border (`--auto-paginate` with a single column).
+    of each file is on the border; see `--filename`.
 
     Up to version 2.06, more than one file were always side by side.  To
     show them so by default, set it in `NUP_OPTS`; `--no-parallel` on the
@@ -287,10 +285,16 @@ to `ansicolumn` as they were; give them by `--ac` now.
     page mode as well (`MANPAGER='nup -A -L'`).  The pages are laid out
     once, for the height of the terminal at that time.
 
-- **-H**, **--filename**
+- **-H**, **--**\[**no-**\]**filename**\[=**name**|**path**\]
 
-    Show filename headers in file view mode. Enabled by default.
-    Use `--no-filename` to disable.
+    Show the name of each file at the left of the top border, when there is
+    more than one: once for a page, or on each pane with `--parallel` and
+    `--lateral`.  It is the name without the directories; `--filename=path`
+    shows the path as it is given.  Enabled by default.  Use
+    `--no-filename` to disable.
+
+    With a border style without the top line, as `frame:bc`, the paths are
+    in a line above the files side by side, and not shown otherwise.
 
 ## Layout Options
 

@@ -107,6 +107,14 @@ files are given, which has no page structure.  Specify this option
 in such cases so that C<NUP_PAGE_PAGER> is not used (the L<nup>
 command does this for C<-V>, and gives C<--no-parallel> without it).
 
+=item B<--name-label>=I<format>
+
+Show the name of each file at the left of the top line of the border, by
+the placeholders of C<--label> of L<App::ansicolumn>, C<%f> or C<%F>:
+once for a page, or on each pane with C<--lateral> and C<-V>.  When the
+border style has no top line, C<--filename> of B<ansicolumn> is used for
+C<-V>.  The L<nup> command gives it.
+
 =item B<--number-label>=I<format>
 
 Show the number of each pane on the border, by the placeholders of
@@ -435,6 +443,7 @@ my $config = Getopt::EX::Config->new(
     'geometry'     => undef,
     'highlight'    => undef,
     'number-label' => undef,
+    'name-label'   => undef,
     'debug'        => 0,
     'dryrun'       => undef,
 );
@@ -543,6 +552,7 @@ sub finalize {
         'pager:s', 'no-pager|nopager',
         'device|T=s', 'output|o=s',
         'pdf-opts=s', 'geometry', 'highlight=s', 'number-label=s',
+        'name-label=s',
         'debug=i', 'dryrun');
     my @passthru = $config->argv;
 
@@ -885,14 +895,27 @@ sub finalize {
     # on paper, ansi2pdf puts the text in the order of the panes, told
     # where they start, so that a pane is selected as a whole in a PDF
     push @ac_opts, "--pane-osc"       if $ansi2pdf;
-    # the page number: at the right of the top line of the border, or in
-    # the middle of the bottom line for a style without the top one.
+    # The name of the file is at the left of the top line of the border,
+    # and the page number at the right.  For a style without the top
+    # line, the number is in the middle of the bottom line, and the
+    # names of files side by side are in the header of ansicolumn.
     # ansicolumn is asked only for a style of the user.
-    if (my $number = $config->{'number-label'}) {
-        my %ac = defined $config->{'border-style'} && !$config->{geometry}
-            ? ask_geometry(@border, '--border') : ();
-        push @ac_opts, '--label',
-            $ac{top} // 1 ? "NE= $number \@1" : "S= $number ";
+    my($name, $number) = @$config{qw(name-label number-label)};
+    if (defined $name || defined $number and !$config->{geometry}) {
+        my $top = 1;
+        if (defined $config->{'border-style'}) {
+            my %ac = ask_geometry(@border, '--border');
+            $top = $ac{top} // 1;
+        }
+        my $side_by_side = grep { $_ eq '-V' } @passthru;
+        if (defined $name) {
+            # each pane has a file of its own, or goes out of the screen
+            my $label = $side_by_side || $lateral ? '--label' : '--page-label';
+            push @ac_opts, $label, "NW= $name \@1" if $top;
+            # ansicolumn shows the header by default
+            push @ac_opts, $top ? '--no-filename' : '--filename' if $side_by_side;
+        }
+        push @ac_opts, '--label', $top ? "NE= $number \@1" : "S= $number " if defined $number;
     }
     push @ac_opts, @passthru;
 

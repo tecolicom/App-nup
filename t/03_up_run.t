@@ -123,6 +123,35 @@ subtest 'number-label' => sub {
     like($bottom, qr{\S 1/\d+ \S+ 2/\d+ \S}, 'frame:bc: in the middle of the bottom line');
 };
 
+# --name-label: at the left of the top line, once for a page, or on each
+# pane with --lateral and for files side by side; the header of
+# ansicolumn for these when the style has no top line
+subtest 'name-label' => sub {
+    use File::Temp ();
+    my $dir = File::Temp->newdir;
+    for my $n (qw(a b)) {
+        open my $fh, '>', "$dir/$n.txt" or die;
+        print $fh "$n$_\n" for 1 .. 8;
+    }
+    my @file = map "$dir/$_.txt", qw(a b);
+    my $line = sub {
+        my $out = optex('-Mup', '--no-pager', '-w200', '-C2', '-P7', @_, '--name-label', '%f',
+                        '--', 'ansicolumn', @file)->run->stdout;
+        [ grep /\.txt/, split /\n/, $out =~ s/\e\[[\d;]*[mK]//gr ];
+    };
+    my $l = $line->('--no-parallel');
+    is(@$l, 2, 'one after another: a line for each');
+    like($l->[0], qr/^\S a\.txt (?!.*txt)/, '... once for a page');
+    like($line->('--no-parallel', '-L')->[0], qr/ a\.txt .* a\.txt /, '--lateral: on each pane');
+    $l = $line->('-V', '--no-paginate');
+    is(@$l, 1, 'side by side: one line');
+    like($l->[0], qr/^\S a\.txt .* b\.txt /, '... on each pane');
+    unlike($l->[0], qr/^:/, '... not the header');
+    $l = $line->('-V', '--no-paginate', '--bs=frame:bc');
+    like($l->[0], qr/^: .*a\.txt .*b\.txt/, 'no top line, side by side: the header');
+    is(@{$line->('--no-parallel', '--bs=frame:bc')}, 0, 'no top line, one after another: none');
+};
+
 # Test --lateral: all the pages in one row, however wide it becomes
 subtest 'lateral' => sub {
     use File::Temp ();
