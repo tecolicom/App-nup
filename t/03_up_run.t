@@ -173,6 +173,14 @@ SH
          'less shifts by the width of a pane');
     unlike(optex('-Mup', '-S20', @cmd)->run->stdout, qr/--shift/,
            'no shift without --lateral');
+    # +Gg would leave less at the right end: --file-size reads all the
+    # input as well, without which less goes on past the last line
+    for (['590', ' --file-size'], ['581', '']) {
+        my($version, $size) = @$_;
+        local @ENV{qw(NUP_PAGER FAKE_LESS)} = ('less +Gg', $version);
+        like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
+             qr/^ARGS:\Q$size\E -S --shift/m, "less $version: +Gg is replaced");
+    }
     unlike(optex('-Mup', '--lateral', '--no-lateral', '-S20', @cmd)->run->stdout,
            qr/--shift/, '--no-lateral turns it off');
 
@@ -201,9 +209,9 @@ SH
     # The arrow keys, and ESC-) and ESC-( with the same actions, scroll
     # to the right and to the left, H, L, g, G, < and > go to the ends,
     # and space and b move by the panes on the screen: a count of ESC-)
-    # and ESC-( with --align-shift, them as many times without.  So
-    # do j and k and the down and up arrows: the pages have the height
-    # of the screen, and there is nothing to scroll down to.
+    # and ESC-( with --align-shift, them as many times without.
+    # j and k and the other keys to go down and up move by the screen,
+    # which is the row of a file, and do nothing with one file.
     my $on_screen = sub { my $w = shift; int($width / $fit->($w)) };
     my $keys = sub {
         my($right, $align) = @_;
@@ -213,25 +221,14 @@ SH
         "h left-scroll;l $right;, left-scroll;. $right;\\kl left-scroll;\\kr $right;\\e( left-scroll;\\e) $right;H no-scroll;L end-scroll;"
         . "g no-scroll;G $end;< no-scroll;> $end;"
         . "\\  noaction $fwd;f noaction $fwd;b noaction $back;"
-        . "j noaction $fwd;k noaction $back;\\kd noaction $fwd;\\ku noaction $back;"
-        . "d noaction $fwd;u noaction $back;^D noaction $fwd;^U noaction $back;"
-        . "\\r noaction $fwd;\\n noaction $fwd;"
-        . "J $end;K no-scroll";
+        . "j forw-screen;k back-screen;\\kd forw-screen;\\ku back-screen;"
+        . "d forw-screen;u back-screen;^D forw-screen;^U back-screen;"
+        . "\\r forw-screen;\\n forw-screen;"
+        . "J goto-end;K goto-line";
     };
     like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
          qr/^KEYS: \Q@{[ $keys->('right-scroll', 0) ]}\E$/m,
          'keys are given to less');
-    # With --no-parallel, which nup gives for more than one file, each
-    # file has a row of its own: the keys to go down and up move to the
-    # next and the previous file, keeping the shift
-    {
-        my($down, $up) = ('forw-screen', 'back-screen');
-        (my $file_keys = $keys->('right-scroll', 0)) =~ s{;j noaction.*}{};
-        $file_keys .= ";j $down;k $up;\\kd $down;\\ku $up;d $down;u $up;^D $down;^U $up;"
-            . "\\r $down;\\n $down;J goto-end;K goto-line";
-        like(optex('-Mup', '--lateral', '--no-parallel', '-S20', @cmd)->run->stdout,
-             qr/^KEYS: \Q$file_keys\E$/m, 'keys to move by the file with --no-parallel');
-    }
     # Without --lateral, the pages fill the screen and go on below:
     # the keys to go down and up move by the screen as space and b.
     # Without pages, they move by the line as usual.

@@ -206,26 +206,24 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
         , h left                     one page to the left
         . l right                    one page to the right
-        space f j d ^D down return   the next screen
-        b k u ^U up                  the previous screen
-        < H K g                      the left end of the row
-        > L J G                      the right end of the row
-
-    The pages have the height of the screen, and there is nothing to
-    scroll down to, so the keys to go down and up go on to the next and
-    the previous screen, as space and `b` do.  With more than one
-    file, each has a row of its own, below that of the file before it, and these
-    keys move by the file, at the same place of the row:
-
+        space f                      the next screen
+        b                            the previous screen
+        < H g                        the left end of the row
+        > L G                        the right end of the row
         j d ^D down return           the next file
         k u ^U up                    the previous file
         J                            the last file
         K                            the first file
 
-    A file with fewer pages may have none there: `H` goes back to the left
-    end.  The help of `less` on
-    `h` and `H` is then on no key, and `g` and `G` no longer go to the
-    first and the last line, which are on the screen all the time anyway.
+    A row has the height of the screen.  With more than one file, each has
+    a row of its own, below that of the file before it, and the keys to go
+    down and up move by the file, at the same place of the row.  A file
+    with fewer pages may have none there: `H` goes back to the left end.
+    With one file or a command, there is nothing to go down to, and they do
+    nothing.
+
+    The help of `less` on `h` and `H` is then on no key, and `g` and
+    `G` no longer go to the first and the last line; `K` and `J` do.
     A count before `.` is taken for a decimal point of the number by
     `less`; give it to the right arrow instead, as `3` and the right
     arrow.
@@ -661,7 +659,7 @@ two options:
     the screen and move by the screens to the next page that has one.
     `l`, `.` and the right arrow go on until the last page is at the left
     edge.  For this, the keys of `-L` are given a count instead of being repeated:
-    with three panes, space and `b`, and the keys which do the same, are
+    with three panes, space and `b` are
     `3` ESC-) and `3` ESC-(, and
     `G` and `>` are `3L`, while `L` shows the end of the row at
     the right edge of the screen.

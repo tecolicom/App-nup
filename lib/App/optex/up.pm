@@ -136,12 +136,11 @@ or those of C<NUP_LESSKEY> in their place, none when it is empty:
 C<h> and C<l>, C<,> and C<.>, and ESC-( and ESC-), move by one page
 as the arrow keys, C<H> and C<L> go to the left and the right end,
 and so do C<g> and C<G>, C<E<lt>> and C<E<gt>>, and space, C<f> and C<b>
-move to the right and to the left by the panes on the screen, as do
-C<j> and C<k>, the down and up arrows, C<d> and C<u>, C<^D> and
-C<^U>, and the return key, and C<J> and C<K> go to the right and the
-left end.  With C<--no-parallel>, which the L<nup> command gives for
-more than one file, each file has a row of its own, and the keys from
-C<j> to C<K> move by the file, and the row is not shifted.  With less 710 or
+move to the right and to the left by the panes on the screen.  Each
+file has a row of its own, and C<j> and C<k>, the down and up arrows,
+C<d> and C<u>, C<^D> and C<^U>, and the return key move to the next and
+the previous file, and C<J> and C<K> to the last and the first one,
+without a shift; they do nothing with one file.  With less 710 or
 later, C<l>, C<.>, the right arrow and ESC-) stop at the right end.
 The build of less in tecolicom/tap does more; see
 L<nup/"LESS INTEGRATION">.
@@ -767,8 +766,11 @@ sub finalize {
 
         # +Gg is not for the row: g and G are its keys below, and G,
         # the key of noaction with --align-shift, would come after g
-        # and leave less at the right end.
-        $pager =~ s/\s\+Gg(?=\s|$)//;
+        # and leave less at the right end.  --file-size (less 590) reads
+        # all the input as well: without it, less goes on past the last
+        # line, with -c, when a key to go down is typed.
+        my $size = $version >= 590 ? ' --file-size' : '';
+        $pager =~ s/\s\+Gg(?=\s|$)/$size/;
         $pager .= " -S --shift=$lateral_width --rscroll=-";
         $pager .= " --align-shift" if $align_shift;
 
@@ -786,16 +788,6 @@ sub finalize {
         # The right end: G and >.  With --align-shift, the count makes
         # the last screen the same as without --lateral.
         my $end = $align_shift ? "noaction ${n}L" : 'end-scroll';
-
-        # The keys to go down and up, to the end and to the beginning.
-        # A page has the height of the screen, and there is nothing
-        # below it, so that they move as space and b.  With
-        # --no-parallel, which nup gives for more than one file, each
-        # file has a row of its own: they move by the screen to the
-        # next and the previous file, and the shift is kept.
-        my($down, $up, $last, $first) = grep({ $_ eq '--no-parallel' } @passthru)
-            ? qw(forw-screen back-screen goto-end goto-line)
-            : ("noaction $fwd", "noaction $back", $end, 'no-scroll');
 
         # NUP_LESSKEY gives the keys in place of these; an empty one
         # gives none.
@@ -816,15 +808,17 @@ sub finalize {
                 # the panes on the screen: space, f and b
                 "\\  noaction $fwd;f noaction $fwd;b noaction $back",
 
-                # down and up
-                "j $down;k $up",
-                "\\kd $down;\\ku $up",
-                "d $down;u $up",
-                "^D $down;^U $up",
-                "\\r $down;\\n $down",
+                # down and up: a file has a row of its own, as high as
+                # the screen, and they move by the file.  The shift is
+                # kept, and nothing moves when there is one file.
+                "j forw-screen;k back-screen",
+                "\\kd forw-screen;\\ku back-screen",
+                "d forw-screen;u back-screen",
+                "^D forw-screen;^U back-screen",
+                "\\r forw-screen;\\n forw-screen",
 
-                # the ends, in the direction of j and k
-                "J $last;K $first",
+                # the last and the first file, in the direction of j and k
+                "J goto-end;K goto-line",
 
             ) : (
 
