@@ -2,6 +2,31 @@ Revision history for Perl extension App-nup
 
 {{$NEXT}}
 
+2.07 2026-12-30T16:29:19Z
+
+    - [INCOMPATIBLE] More than one file are shown one after another,
+      each in pages of its own from a new row.  They are put side by
+      side only with -V (--parallel), which does nothing for one file
+      or a command.  NUP_OPTS=-V shows them as before
+
+    - [INCOMPATIBLE] The page number is at the top right of the border,
+      not at the bottom.  It is at the bottom for a border style
+      without the top line
+
+    - [INCOMPATIBLE] The name of a file is on the border, without the
+      directories; --filename=path shows the path
+
+    - With --lateral and more than one file, each file has a row of its
+      own, and j, k and the other keys which go down and up move to the
+      next and the previous file, J and K to the last and the first.
+      They do nothing with one file
+
+    - The name of a file has a triangle on each side when files are one
+      after another, as "▴ file ▿": filled when there is a page or a
+      file above or below, and open at the end
+
+    - App::ansicolumn 2.03 is required
+
 2.06 2026-12-30T03:43:28Z
 
     - The default pager is less without -F: a text which fits the screen

@@ -1,6 +1,6 @@
 package App::nup;
 
-our $VERSION = "2.06";
+our $VERSION = "2.07";
 
 1;
 =encoding utf-8
@@ -11,7 +11,7 @@ nup - n-up, multi-column paged output for commands and files
 
 =head1 VERSION
 
-Version 2.06
+Version 2.07
 
 =head1 SYNOPSIS
 
@@ -24,12 +24,12 @@ Version 2.06
      -n  --dryrun           dry-run mode
      -e  --exec             execute command mode
          --alias=CMD=OPTS   set command alias
-     -V  --parallel         parallel view mode
+     -V  --[no-]parallel    show files side by side
      -D  --document         document mode (default: on)
      -F  --no-paginate      disable page mode
      -A  --auto-paginate    auto disable page mode for single column
      -L  --lateral          pages or files in one row, scrolled sideways
-     -H  --filename         show filename headers (default: on)
+     -H  --filename[=path]  file name, or path, on border (default: on)
      -C  --pane=#[,#]       number of columns, and rows (e.g., 2,2)
      -1 .. -9               same as -C1 .. -C9
      -P  --page=#           page height in lines
@@ -152,13 +152,21 @@ Example:
 
     nup --alias='grep=ggrep --color=always' grep pattern file
 
-=item B<-V>, B<--parallel>
+=item B<-V>, B<-->[B<no->]B<parallel>
 
-Enable parallel view mode for ansicolumn.  In this mode, each file
-is displayed in its own column without pagination, similar to
-C<--no-paginate>.  Automatically enabled when multiple files are
-specified.  Single file or stdin input results in single column
-output.
+Show more than one file side by side: each file is a column of its
+own, without pages.  It does nothing for one file, the standard input
+or a command.
+
+Without this option, the files are shown one after another, each in
+pages of its own as a single file is, starting on a new row.  The name
+of each file is on the border; see C<--filename>.
+
+Up to version 2.06, more than one file were always side by side.  To
+show them so by default, set it in C<NUP_OPTS>; C<--no-parallel> on the
+command line turns it off then:
+
+    export NUP_OPTS=-V
 
 =item B<-D>, B<--document>
 
@@ -210,16 +218,27 @@ C<nup> also gives these keys to C<less> 661 or later:
 
     , h left                     one page to the left
     . l right                    one page to the right
-    space f j d ^D down return   the next screen
-    b k u ^U up                  the previous screen
-    < H K g                      the left end of the row
-    > L J G                      the right end of the row
+    space f                      the next screen
+    b                            the previous screen
+    < H g                        the left end of the row
+    > L G                        the right end of the row
+    j d ^D down return           the next file
+    k u ^U up                    the previous file
+    J                            the last file
+    K                            the first file
 
-The pages have the height of the screen, and there is nothing to
-scroll down to, so the keys to go down and up go on to the next and
-the previous screen, as space and C<b> do.  The help of C<less> on
-C<h> and C<H> is then on no key, and C<g> and C<G> no longer go to the
-first and the last line, which are on the screen all the time anyway.
+A row has the height of the screen.  With more than one file, each has
+a row of its own, below that of the file before it, and the keys to go
+down and up move by the file, at the same place of the row.  A file
+with fewer pages may have none there: C<H> goes back to the left end.
+With one file or a command, there is nothing to go down to, and they do
+nothing.
+
+The name of the file has a triangle on each side in the same way, for
+the files above and below; see C<--filename>.
+
+The help of C<less> on C<h> and C<H> is then on no key, and C<g> and
+C<G> no longer go to the first and the last line; C<K> and C<J> do.
 A count before C<.> is taken for a decimal point of the number by
 C<less>; give it to the right arrow instead, as C<3> and the right
 arrow.
@@ -265,7 +284,7 @@ the screens are the same as without C<-L>.
     nup -L man perlfunc
     nup -L -C4 README.md
 
-With more than one file, or C<-V>, the files side by side go on to
+With C<--parallel>, the files side by side go on to
 the right in the same way, instead of going on below: each file is a
 column of its own, without pages, and as many columns as without this
 option are on the screen.  The lines move up and down as usual, and
@@ -273,7 +292,7 @@ only C<h>, C<l>, C<,>, C<.>, the arrow keys, ESC-( and ESC-), C<H>,
 C<L>, C<E<lt>> and C<E<gt>> are put in C<LESSKEY_CONTENT>, to move by one column and to
 the ends; C<g> and C<G> go to the first and the last line.
 
-    nup -L *.txt
+    nup -L -V *.txt
 
 With C<--no-paginate> and one input, which has nothing to put on the
 right, and with C<-o>, which writes the pages as without it, this
@@ -283,10 +302,23 @@ With C<-A>, when only one column fits, it is turned off, and the
 page mode as well (C<MANPAGER='nup -A -L'>).  The pages are laid out
 once, for the height of the terminal at that time.
 
-=item B<-H>, B<--filename>
+=item B<-H>, B<-->[B<no->]B<filename>[=B<name>|B<path>]
 
-Show filename headers in file view mode. Enabled by default.
-Use C<--no-filename> to disable.
+Show the name of each file at the left of the top border, when there is
+more than one: once for a page, or on each pane with C<--parallel> and
+C<--lateral>.  It is the name without the directories; C<--filename=path>
+shows the path as it is given.  Enabled by default.  Use
+C<--no-filename> to disable.
+
+With a border style without the top line, as C<frame:bc>, the paths are
+in a line above the files side by side, and not shown otherwise.
+
+When the files are one after another, the name has a triangle on each
+side, as C<▴ file ▿>, which tells that there is more above or below: the
+triangle is filled when there is a page of the file or another file
+there, and open at the top and the bottom.  They are the C<%U> and C<%D>
+of the C<--label> option of C<ansicolumn>; give other marks by its
+C<--mark>.  They are not put with C<-o> and C<-T>.
 
 =back
 
@@ -387,11 +419,10 @@ Available labels: C<TEXT>, C<BORDER>.
 
 =item B<-->[B<no->]B<page-number>
 
-Show page number on the bottom border of each column, with the number
-of all the pages, as C<3/12>.  With the
-files side by side (more than one file, or C<-V>), which can be long,
-it is shown on the top border as well, at the left, under the file
-name.  Enabled by default.  Use
+Show page number on the top border of each column, at the right, with
+the number of all the pages, as C<3/12>.  With a border style without
+the top line, as C<frame:bc>, it is in the middle of the bottom line.
+Enabled by default.  Use
 C<--no-page-number> to disable.
 
 =item B<--white-board>, B<--black-board>, B<--green-board>, B<--slate-board>
@@ -467,8 +498,7 @@ C<--hi=gnu>, C<--no-hi>.
 Set the pager command. Default is C<NUP_PAGER> or C<less +Gg>.
 When page mode is active, C<NUP_PAGE_PAGER> takes precedence over
 C<NUP_PAGER>.
-Viewing multiple files (or C<-V> parallel view) produces parallel
-layout which has no page structure, so C<nup> disables page mode
+The files side by side (C<-V>) have no pages, so C<nup> disables page mode
 and C<NUP_PAGE_PAGER> is not used there.
 The C<PAGER> variable is not used to avoid an infinite loop when
 C<PAGER> is set to C<nup>.
@@ -685,7 +715,7 @@ and the rest of it is blank, and C<n> and C<N> skip the matches on
 the screen and move by the screens to the next page that has one.
 C<l>, C<.> and the right arrow go on until the last page is at the left
 edge.  For this, the keys of C<-L> are given a count instead of being repeated:
-with three panes, space and C<b>, and the keys which do the same, are
+with three panes, space and C<b> are
 C<3> ESC-) and C<3> ESC-(, and
 C<G> and C<E<gt>> are C<3L>, while C<L> shows the end of the row at
 the right edge of the screen.
@@ -825,9 +855,10 @@ Typical n-up usage:
     nup -F man perl            # no pagination
     nup -L man perl            # one row of pages, scrolled sideways
     nup -L -C4 man perl        # four pages on the screen at a time
-    nup -L *.txt               # files side by side, scrolled sideways
-    nup file1.txt file2.txt    # view files side by side
-    nup -C2 -w 170 a.txt b.txt # 2 columns, width 170
+    nup file1.txt file2.txt    # view files one after another
+    nup -V file1.txt file2.txt # view files side by side
+    nup -L -V *.txt            # files side by side, scrolled sideways
+    nup -C2 -w 170 file.txt    # 2 columns, width 170
     nup -e ./script.sh         # force command mode for a file
     nup -o nup.pdf man nup     # print to PDF (requires ansi2pdf)
     nup -T a4p -C1 file | lpr  # print on A4 in portrait

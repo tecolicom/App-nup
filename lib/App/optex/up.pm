@@ -1,6 +1,6 @@
 package App::optex::up;
 
-our $VERSION = "2.06";
+our $VERSION = "2.07";
 
 =encoding utf-8
 

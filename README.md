@@ -5,7 +5,7 @@ nup - n-up, multi-column paged output for commands and files
 
 # VERSION
 
-Version 2.06
+Version 2.07
 
 # SYNOPSIS
 
