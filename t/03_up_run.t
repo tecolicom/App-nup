@@ -201,6 +201,17 @@ SH
     like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
          qr/^KEYS: \Q@{[ $keys->('right-scroll', 0) ]}\E$/m,
          'keys are given to less');
+    # With --no-parallel, which nup gives for more than one file, each
+    # file has a row of its own: the keys to go down and up move to the
+    # next and the previous file, at the left end
+    {
+        my($down, $up) = ('noaction ^FH', 'noaction ^BH');
+        (my $file_keys = $keys->('right-scroll', 0)) =~ s{;j noaction.*}{};
+        $file_keys .= ";j $down;k $up;\\kd $down;\\ku $up;d $down;u $up;^D $down;^U $up;"
+            . "\\r $down;\\n $down;J noaction \\e>H;K noaction \\e<H";
+        like(optex('-Mup', '--lateral', '--no-parallel', '-S20', @cmd)->run->stdout,
+             qr/^KEYS: \Q$file_keys\E$/m, 'keys to move by the file with --no-parallel');
+    }
     # Without --lateral, the pages fill the screen and go on below:
     # the keys to go down and up move by the screen as space and b.
     # Without pages, they move by the line as usual.

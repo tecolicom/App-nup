@@ -132,7 +132,9 @@ and so do C<g> and C<G>, C<E<lt>> and C<E<gt>>, and space, C<f> and C<b>
 move to the right and to the left by the panes on the screen, as do
 C<j> and C<k>, the down and up arrows, C<d> and C<u>, C<^D> and
 C<^U>, and the return key, and C<J> and C<K> go to the right and the
-left end.  With less 710 or
+left end.  With C<--no-parallel>, which the L<nup> command gives for
+more than one file, each file has a row of its own, and the keys from
+C<j> to C<K> move by the file, to the left end of its row.  With less 710 or
 later, C<l>, C<.>, the right arrow and ESC-) stop at the right end.
 The build of less in tecolicom/tap does more; see
 L<nup/"LESS INTEGRATION">.
@@ -777,6 +779,17 @@ sub finalize {
         # the last screen the same as without --lateral.
         my $end = $align_shift ? "noaction ${n}L" : 'end-scroll';
 
+        # The keys to go down and up, to the end and to the beginning.
+        # A page has the height of the screen, and there is nothing
+        # below it, so that they move as space and b.  With
+        # --no-parallel, which nup gives for more than one file, each
+        # file has a row of its own: they move by the screen (^F and
+        # ^B) to the next and the previous file, and to the left end
+        # (H), where a short file has its pages.
+        my($down, $up, $last, $first) = grep({ $_ eq '--no-parallel' } @passthru)
+            ? ('noaction ^FH', 'noaction ^BH', 'noaction \e>H', 'noaction \e<H')
+            : ("noaction $fwd", "noaction $back", $end, 'no-scroll');
+
         # NUP_LESSKEY gives the keys in place of these; an empty one
         # gives none.
         my $keys = $ENV{NUP_LESSKEY} // join ';',
@@ -793,18 +806,18 @@ sub finalize {
                 # with pages: g G < > go to the ends as H and L
                 "g no-scroll;G $end;< no-scroll;> $end",
 
-                # the panes on the screen: space, f and b, and the keys
-                # to go down and up, since a page has the height of
-                # the screen and there is nothing below it
+                # the panes on the screen: space, f and b
                 "\\  noaction $fwd;f noaction $fwd;b noaction $back",
-                "j noaction $fwd;k noaction $back",
-                "\\kd noaction $fwd;\\ku noaction $back",
-                "d noaction $fwd;u noaction $back",
-                "^D noaction $fwd;^U noaction $back",
-                "\\r noaction $fwd;\\n noaction $fwd",
+
+                # down and up
+                "j $down;k $up",
+                "\\kd $down;\\ku $up",
+                "d $down;u $up",
+                "^D $down;^U $up",
+                "\\r $down;\\n $down",
 
                 # the ends, in the direction of j and k
-                "J $end;K no-scroll",
+                "J $last;K $first",
 
             ) : (
 

@@ -214,7 +214,16 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     The pages have the height of the screen, and there is nothing to
     scroll down to, so the keys to go down and up go on to the next and
-    the previous screen, as space and `b` do.  The help of `less` on
+    the previous screen, as space and `b` do.  With `--no-parallel`, each
+    file has a row of its own, below that of the file before it, and these
+    keys move by the file, to the left end of its row:
+
+        j d ^D down return           the next file
+        k u ^U up                    the previous file
+        J                            the last file
+        K                            the first file
+
+    The help of `less` on
     `h` and `H` is then on no key, and `g` and `G` no longer go to the
     first and the last line, which are on the screen all the time anyway.
     A count before `.` is taken for a decimal point of the number by
