@@ -103,6 +103,26 @@ subtest 'no erase line for a pager' => sub {
          'erase line with ANSICOLOR_NO_RESET_EL=0');
 };
 
+# --number-label: at the right of the top line of the border, or in the
+# middle of the bottom line when the style has no top line
+subtest 'number-label' => sub {
+    my $edge = sub {
+        my $out = optex('-Mup', '--no-pager', '-w60', '-C2', '-P5', @_, '--number-label', '%n/%N',
+                        '--', 'perl', '-e', 'print "$_\n" for 1..8')->run->stdout;
+        my @line = split /\n/, $out =~ s/\e\[[\d;]*[mK]//gr;
+        @line[0, -1];
+    };
+    for (['default'], ['frame', '--bs=frame']) {
+        my($name, @opt) = @$_;
+        my($top, $bottom) = $edge->(@opt);
+        like($top, qr{ 1/\d+ \S{1,2}\S+ 2/\d+ \S$}, "$name: at the right of the top line");
+        unlike($bottom, qr{/}, "$name: not at the bottom");
+    }
+    my($top, $bottom) = $edge->('--bs=frame:bc');
+    unlike($top, qr{/}, 'frame:bc: no top line');
+    like($bottom, qr{\S 1/\d+ \S+ 2/\d+ \S}, 'frame:bc: in the middle of the bottom line');
+};
+
 # Test --lateral: all the pages in one row, however wide it becomes
 subtest 'lateral' => sub {
     use File::Temp ();

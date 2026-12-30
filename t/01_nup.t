@@ -124,6 +124,9 @@ subtest 'files one after another' => sub {
     like $out, qr/ --no-parallel /, 'told to ansicolumn';
     unlike $out, qr/--no-paginate/, 'the pages are kept';
     like $out, $name, 'the name of the file on the border';
+    my $number = qr{--number-label %n/%N };
+    like $out, $number, 'the page number beside it, at the right';
+    unlike nup('--no-page-number script/nup cpanfile'), $number, 'not with --no-page-number';
     unlike nup('--no-filename script/nup cpanfile'), qr/%F/, 'no name with --no-filename';
     like nup('-F script/nup cpanfile'), qr/--no-paginate/, '-F: no pages';
     unlike nup($_), qr/--no-parallel|%F|--no-paginate/, "nothing for: $_"
@@ -287,32 +290,31 @@ subtest 'geometry option' => sub {
     like `$script --geometry 2>&1 </dev/null`, qr/\Adevice=tty width=\d+ lines=\d+ panes=\d+.*\n\z/, 'size of the terminal';
 };
 
-subtest 'page number at the top' => sub {
-    like nup('script/nup'), qr{--label 'S= %n/%N '}, 'one file: at the bottom, with the number of all';
-    unlike nup('script/nup'), qr/--label NW=/, 'one file: not at the top';
-    like nup('-V script/nup cpanfile'), qr{--label 'S= %n/%N ' .*--label 'NW= %n \@1'},
-        'two files: at the top as well';
-    unlike nup('date'), qr/--label NW=/, 'a command: not at the top';
-    unlike nup('--no-page-number -V script/nup cpanfile'), qr/--label/,
-        '--no-page-number: no label';
+subtest 'page number' => sub {
+    # up.pm puts it on the border, at the same place for all
+    for ('script/nup', 'script/nup cpanfile', '-V script/nup cpanfile', 'date', '-F script/nup') {
+        my $out = nup($_);
+        like $out, qr{ --number-label %n/%N }, $_;
+        unlike nup("--no-page-number $_"), qr/--number-label/, "... --no-page-number";
+    }
 };
 
 subtest 'marks of --lateral' => sub {
     my $mark = qr/--mark 'LEFT=◂ ' --mark 'LEFT_END=◃ ' --mark 'RIGHT= ▸' --mark 'RIGHT_END= ▹' -/;
     my $out = nup('-L script/nup');
-    like $out, qr{--label 'S= %L%n/%N%R ' --mark}, 'pages in a row: beside the page number';
+    like $out, qr{--number-label %L%n/%N%R --mark}, 'pages in a row: beside the page number';
     like $out, $mark, 'pages in a row: the marks';
     $out = nup('-L -V script/nup cpanfile');
-    like $out, qr/--label 'NW= %L%n%R \@1' --mark/, 'files side by side: beside the number at the top';
+    like $out, qr{--number-label %L%n/%N%R --mark}, 'files side by side: beside the number';
     like $out, $mark, 'files side by side: the marks';
     unlike nup('script/nup'), qr/%[LR]|--mark/, 'no mark without -L';
     unlike nup('script/nup cpanfile'), qr/%[LR]|--mark/, 'no mark without -L, two files';
     unlike nup('-L -F script/nup'), qr/%[LR]|--mark/, 'no mark when -L is turned off';
     unlike nup('-L --no-lateral script/nup'), qr/%[LR]|--mark/, 'no mark with --no-lateral after -L';
     like nup('--no-lateral -L script/nup'), $mark, 'the marks with -L after --no-lateral';
-    like nup('-L --no-page-number script/nup'), qr/--label 'S= %L%R ' --mark/,
+    like nup('-L --no-page-number script/nup'), qr/--number-label %L%R --mark/,
         'the marks without the page number';
-    like nup('-L -V --no-page-number script/nup cpanfile'), qr/--label 'NW= %L%R \@1' --mark/,
+    like nup('-L -V --no-page-number script/nup cpanfile'), qr/--number-label %L%R --mark/,
         'the marks without the number, files side by side';
 };
 
@@ -372,9 +374,9 @@ subtest 'highlight' => sub {
         like nup_highlight('--hi=sourcehighlight script/nup'),
             qr/--highlight=sourcehighlight /, '--hi=sourcehighlight';
         like nup_highlight('--no-hi script/nup'),
-            qr{-Mup --filename --label 'S= %n/%N ' -- ansicolumn script/nup$}, '--no-hi';
+            qr{-Mup --filename --number-label %n/%N -- ansicolumn script/nup$}, '--no-hi';
         like nup_highlight('--hi=sourcehighlight --no-hi script/nup'),
-            qr{-Mup --filename --label 'S= %n/%N ' -- ansicolumn script/nup$},
+            qr{-Mup --filename --number-label %n/%N -- ansicolumn script/nup$},
             '--no-hi after --hi=NAME';
         # sky and gnu are the short names of the highlighters, given as they are
         like nup_highlight('--hi=sky script/nup'), qr/--highlight=sky /, '--hi=sky';
@@ -502,11 +504,11 @@ subtest 'debug and dryrun' => sub {
     unlike $out, qr/\nansicolumn/, '-n alone: up.pm is not run';
 
     ($out, $err) = nup_debug('-n', '-L', 'script/nup');
-    like $out, qr/--label 'S= %L%n\/%N%R '/, '-n: quoted';
+    like $out, qr/--mark 'RIGHT= ▸'/, '-n: quoted';
     {
         local $ENV{LINE} = $out;
         my $argv = `bash -c 'eval "set -- \$LINE"; printf "[%s]" "\$@"'`;
-        like $argv, qr/\[--label\]\[S= %L%n\/%N%R \]/, '-n: pastes back into a shell';
+        like $argv, qr/\[--mark\]\[RIGHT= ▸\]/, '-n: pastes back into a shell';
     }
 
     ($out, $err) = nup_debug('-dn', '--geometry');

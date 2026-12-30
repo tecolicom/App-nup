@@ -107,6 +107,13 @@ files are given, which has no page structure.  Specify this option
 in such cases so that C<NUP_PAGE_PAGER> is not used (the L<nup>
 command does this for C<-V>, and gives C<--no-parallel> without it).
 
+=item B<--number-label>=I<format>
+
+Show the number of each pane on the border, by the placeholders of
+C<--label> of L<App::ansicolumn>, as C<%n/%N>.  It is at the right of the
+top line, or in the middle of the bottom line when the border style has
+no top line.  The L<nup> command gives it.
+
 =item B<-A>, B<--auto-paginate>
 
 Automatically disable page mode when only one column fits the
@@ -428,6 +435,7 @@ my $config = Getopt::EX::Config->new(
     'pdf-opts'     => '',
     'geometry'     => undef,
     'highlight'    => undef,
+    'number-label' => undef,
     'debug'        => 0,
     'dryrun'       => undef,
 );
@@ -535,7 +543,7 @@ sub finalize {
         'lateral|L!',
         'pager:s', 'no-pager|nopager',
         'device|T=s', 'output|o=s',
-        'pdf-opts=s', 'geometry', 'highlight=s',
+        'pdf-opts=s', 'geometry', 'highlight=s', 'number-label=s',
         'debug=i', 'dryrun');
     my @passthru = $config->argv;
 
@@ -883,6 +891,15 @@ sub finalize {
     # on paper, ansi2pdf puts the text in the order of the panes, told
     # where they start, so that a pane is selected as a whole in a PDF
     push @ac_opts, "--pane-osc"       if $ansi2pdf;
+    # the page number: at the right of the top line of the border, or in
+    # the middle of the bottom line for a style without the top one.
+    # ansicolumn is asked only for a style of the user.
+    if (my $number = $config->{'number-label'}) {
+        my %ac = defined $config->{'border-style'} && !$config->{geometry}
+            ? ask_geometry(@border, '--border') : ();
+        push @ac_opts, '--label',
+            $ac{top} // 1 ? "NE= $number \@1" : "S= $number ";
+    }
     push @ac_opts, @passthru;
 
     ##

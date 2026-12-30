@@ -385,11 +385,10 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
 - **--**\[**no-**\]**page-number**
 
-    Show page number on the bottom border of each column, with the number
-    of all the pages, as `3/12`.  With the
-    files side by side (`-V`), which can be long,
-    it is shown on the top border as well, at the left, under the file
-    name.  Enabled by default.  Use
+    Show page number on the top border of each column, at the right, with
+    the number of all the pages, as `3/12`.  With a border style without
+    the top line, as `frame:bc`, it is in the middle of the bottom line.
+    Enabled by default.  Use
     `--no-page-number` to disable.
 
 - **--white-board**, **--black-board**, **--green-board**, **--slate-board**
