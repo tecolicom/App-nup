@@ -126,6 +126,28 @@ subtest 'page mode disabled for parallel layout' => sub {
     like $out, qr/--no-paginate/, '-V in command mode disables page mode';
 };
 
+subtest 'no-parallel: files one after another' => sub {
+    my $name = qr/--page-label 'NW= %F \@1'/;
+    my $out = nup('--no-parallel script/nup cpanfile');
+    like $out, qr/ --no-parallel /, 'passed to ansicolumn';
+    unlike $out, qr/--no-paginate/, 'the pages are kept';
+    like $out, $name, 'the name of the file on the border';
+    unlike $out, qr/--label 'NW= %n \@1'/, 'no number at the top';
+    like nup('script/nup cpanfile --no-parallel'), qr/ --no-parallel /, 'after the files';
+    unlike nup('--no-parallel --no-filename script/nup cpanfile'), $name, 'not with --no-filename';
+    like nup('--no-parallel -F script/nup cpanfile'), qr/--no-paginate/, '-F: no pages';
+    like nup('--no-parallel -L script/nup cpanfile'), qr/--label 'NW= %F \@1'/, '-L: on each pane';
+    $out = nup('--no-parallel -V script/nup cpanfile');
+    like $out, qr/ -V /, 'the last of them counts: -V';
+    unlike $out, qr/--no-parallel/, '... alone';
+    unlike nup("--no-parallel $_"), qr/--no-parallel|%F/, "nothing for: $_" for 'script/nup', 'date';
+    {
+        local $ENV{NUP_OPTS} = '--no-parallel';
+        like nup('script/nup cpanfile'), qr/ --no-parallel /, 'in NUP_OPTS';
+        like nup('-V script/nup cpanfile'), qr/ -V .*--no-paginate/, '... and -V over it';
+    }
+};
+
 subtest 'no-paginate option' => sub {
     my $out = nup('-F script/nup');
     like $out, qr/--no-paginate/, '-F converted to --no-paginate';

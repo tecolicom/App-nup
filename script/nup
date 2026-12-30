@@ -30,7 +30,7 @@ Version 2.06
      -n  --dryrun           dry-run mode
      -e  --exec             execute command mode
          --alias=CMD=OPTS   set command alias
-     -V  --parallel         parallel view mode
+     -V  --[no-]parallel    show files side by side, or one after another
      -D  --document         document mode (default: on)
      -F  --no-paginate      disable page mode
      -A  --auto-paginate    auto disable page mode for single column
@@ -185,7 +185,7 @@ declare -A OPTS=(
     [       output | o  :>up_opts # output file       ]=
     [     pdf-opts |    :>up_opts # ansi2pdf options  ]=
     [     geometry |     >up_opts # size of the device]=
-    [     parallel | V            # parallel view     ]=
+    [     parallel | V            # parallel view     ]=auto
     [     document | D   >up_opts # document mode     ]=
     [     paginate |              # paginate mode     ]=1
     [         fold | F   !        # no paginate       ]=
@@ -355,8 +355,16 @@ for _o in ${up_opts[@]+"${up_opts[@]}"}; do
 done
 [[ " ${up_opts[*]} " =~ " "(-o|--output)" " ]] && lateral=
 
-# --parallel/-V: forward to ansicolumn via up.pm passthrough
-[[ ${parallel:-} ]] && up_opts+=(-V)
+# --parallel/-V: forward to ansicolumn via up.pm passthrough.  auto,
+# the default, is for more than one file, which ansicolumn puts side by
+# side by itself; empty is --no-parallel: one after another
+one_by_one=
+case $parallel in
+    auto) parallel= ;;
+    '')   [[ $file_view ]] && (( $# > 1 )) && one_by_one=1 ;;
+    *)    up_opts+=(-V) ;;
+esac
+[[ $one_by_one ]] && up_opts+=(--no-parallel)
 
 # --page-number: show page number on border
 [[ ${page_number:-} ]] && up_opts+=(--label S=" %n/%N ")
@@ -422,7 +430,7 @@ if [[ ! $file_view ]]; then
 else
     # File view mode: use ansicolumn via optex -Mup.  The arguments
     # are the files; the options after them have been taken above.
-    (( $# > 1 )) && side_by_side=1
+    (( $# > 1 )) && [[ ! $one_by_one ]] && side_by_side=1
     declare -a target=(ansicolumn "$@")
     # Syntax highlight, when the command of the highlighter is there:
     # up.pm gives the name to ansicolumn, which reads the files
@@ -454,6 +462,20 @@ fi
 # They can be long, and the bottom border far below: the number is
 # shown at the top as well, at the left, under the file name
 [[ $side_by_side && ${page_number:-} ]] && up_opts+=(--label NW=" %n @1")
+
+# The files one after another: ansicolumn shows the headers of
+# --filename only side by side, so the name is put on the top border, of
+# the page, or of each pane when the row goes on out of the screen
+if [[ $one_by_one ]]; then
+    filename=
+    for _o in "${up_opts[@]}"; do
+        case $_o in
+            -H|--filename) filename=1 ;;
+            --no-filename) filename= ;;
+        esac
+    done
+    [[ $filename ]] && up_opts+=("$([[ $lateral ]] && echo --label || echo --page-label)" NW=" %F @1")
+fi
 
 # One input without pages (-F) fills the columns of the screen, and
 # there is nothing to put on the right: --lateral is turned off
@@ -582,13 +604,24 @@ Example:
 
     nup --alias='grep=ggrep --color=always' grep pattern file
 
-=item B<-V>, B<--parallel>
+=item B<-V>, B<-->[B<no->]B<parallel>
 
 Enable parallel view mode for ansicolumn.  In this mode, each file
 is displayed in its own column without pagination, similar to
 C<--no-paginate>.  Automatically enabled when multiple files are
 specified.  Single file or stdin input results in single column
 output.
+
+With C<--no-parallel>, the files are shown one after another, each in
+pages of its own as a single file is, starting on a new row.  The name
+of the file is on the top border of each page, or of each pane with
+C<--lateral>, unless C<--no-filename> is given.  It is not shown
+without a border (C<--auto-paginate> with a single column).
+
+To show them so by default, set it in C<NUP_OPTS>; C<-V> on the
+command line puts them side by side then:
+
+    export NUP_OPTS=--no-parallel
 
 =item B<-D>, B<--document>
 
@@ -897,7 +930,8 @@ C<--hi=gnu>, C<--no-hi>.
 Set the pager command. Default is C<NUP_PAGER> or C<less +Gg>.
 When page mode is active, C<NUP_PAGE_PAGER> takes precedence over
 C<NUP_PAGER>.
-Viewing multiple files (or C<-V> parallel view) produces parallel
+Viewing multiple files (or C<-V> parallel view), unless C<--no-parallel>
+is given, produces parallel
 layout which has no page structure, so C<nup> disables page mode
 and C<NUP_PAGE_PAGER> is not used there.
 The C<PAGER> variable is not used to avoid an infinite loop when

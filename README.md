@@ -18,7 +18,7 @@ Version 2.06
      -n  --dryrun           dry-run mode
      -e  --exec             execute command mode
          --alias=CMD=OPTS   set command alias
-     -V  --parallel         parallel view mode
+     -V  --[no-]parallel    show files side by side, or one after another
      -D  --document         document mode (default: on)
      -F  --no-paginate      disable page mode
      -A  --auto-paginate    auto disable page mode for single column
@@ -141,13 +141,24 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
         nup --alias='grep=ggrep --color=always' grep pattern file
 
-- **-V**, **--parallel**
+- **-V**, **--**\[**no-**\]**parallel**
 
     Enable parallel view mode for ansicolumn.  In this mode, each file
     is displayed in its own column without pagination, similar to
     `--no-paginate`.  Automatically enabled when multiple files are
     specified.  Single file or stdin input results in single column
     output.
+
+    With `--no-parallel`, the files are shown one after another, each in
+    pages of its own as a single file is, starting on a new row.  The name
+    of the file is on the top border of each page, or of each pane with
+    `--lateral`, unless `--no-filename` is given.  It is not shown
+    without a border (`--auto-paginate` with a single column).
+
+    To show them so by default, set it in `NUP_OPTS`; `-V` on the
+    command line puts them side by side then:
+
+        export NUP_OPTS=--no-parallel
 
 - **-D**, **--document**
 
@@ -437,7 +448,8 @@ to `ansicolumn` as they were; give them by `--ac` now.
     Set the pager command. Default is `NUP_PAGER` or `less +Gg`.
     When page mode is active, `NUP_PAGE_PAGER` takes precedence over
     `NUP_PAGER`.
-    Viewing multiple files (or `-V` parallel view) produces parallel
+    Viewing multiple files (or `-V` parallel view), unless `--no-parallel`
+    is given, produces parallel
     layout which has no page structure, so `nup` disables page mode
     and `NUP_PAGE_PAGER` is not used there.
     The `PAGER` variable is not used to avoid an infinite loop when
