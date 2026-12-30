@@ -203,12 +203,12 @@ SH
          'keys are given to less');
     # With --no-parallel, which nup gives for more than one file, each
     # file has a row of its own: the keys to go down and up move to the
-    # next and the previous file, at the left end
+    # next and the previous file, keeping the shift
     {
-        my($down, $up) = ('noaction ^FH', 'noaction ^BH');
+        my($down, $up) = ('forw-screen', 'back-screen');
         (my $file_keys = $keys->('right-scroll', 0)) =~ s{;j noaction.*}{};
         $file_keys .= ";j $down;k $up;\\kd $down;\\ku $up;d $down;u $up;^D $down;^U $up;"
-            . "\\r $down;\\n $down;J noaction \\e>H;K noaction \\e<H";
+            . "\\r $down;\\n $down;J goto-end;K goto-line";
         like(optex('-Mup', '--lateral', '--no-parallel', '-S20', @cmd)->run->stdout,
              qr/^KEYS: \Q$file_keys\E$/m, 'keys to move by the file with --no-parallel');
     }

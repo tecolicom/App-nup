@@ -18,7 +18,7 @@ Version 2.06
      -n  --dryrun           dry-run mode
      -e  --exec             execute command mode
          --alias=CMD=OPTS   set command alias
-     -V  --[no-]parallel    show files side by side, or one after another
+     -V  --[no-]parallel    show files side by side
      -D  --document         document mode (default: on)
      -F  --no-paginate      disable page mode
      -A  --auto-paginate    auto disable page mode for single column
@@ -143,22 +143,21 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
 - **-V**, **--**\[**no-**\]**parallel**
 
-    Enable parallel view mode for ansicolumn.  In this mode, each file
-    is displayed in its own column without pagination, similar to
-    `--no-paginate`.  Automatically enabled when multiple files are
-    specified.  Single file or stdin input results in single column
-    output.
+    Show more than one file side by side: each file is a column of its
+    own, without pages.  It does nothing for one file, the standard input
+    or a command.
 
-    With `--no-parallel`, the files are shown one after another, each in
+    Without this option, the files are shown one after another, each in
     pages of its own as a single file is, starting on a new row.  The name
     of the file is on the top border of each page, or of each pane with
     `--lateral`, unless `--no-filename` is given.  It is not shown
     without a border (`--auto-paginate` with a single column).
 
-    To show them so by default, set it in `NUP_OPTS`; `-V` on the
-    command line puts them side by side then:
+    Up to version 2.06, more than one file were always side by side.  To
+    show them so by default, set it in `NUP_OPTS`; `--no-parallel` on the
+    command line turns it off then:
 
-        export NUP_OPTS=--no-parallel
+        export NUP_OPTS=-V
 
 - **-D**, **--document**
 
@@ -214,16 +213,17 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     The pages have the height of the screen, and there is nothing to
     scroll down to, so the keys to go down and up go on to the next and
-    the previous screen, as space and `b` do.  With `--no-parallel`, each
-    file has a row of its own, below that of the file before it, and these
-    keys move by the file, to the left end of its row:
+    the previous screen, as space and `b` do.  With more than one
+    file, each has a row of its own, below that of the file before it, and these
+    keys move by the file, at the same place of the row:
 
         j d ^D down return           the next file
         k u ^U up                    the previous file
         J                            the last file
         K                            the first file
 
-    The help of `less` on
+    A file with fewer pages may have none there: `H` goes back to the left
+    end.  The help of `less` on
     `h` and `H` is then on no key, and `g` and `G` no longer go to the
     first and the last line, which are on the screen all the time anyway.
     A count before `.` is taken for a decimal point of the number by
@@ -271,7 +271,7 @@ to `ansicolumn` as they were; give them by `--ac` now.
         nup -L man perlfunc
         nup -L -C4 README.md
 
-    With more than one file, or `-V`, the files side by side go on to
+    With `--parallel`, the files side by side go on to
     the right in the same way, instead of going on below: each file is a
     column of its own, without pages, and as many columns as without this
     option are on the screen.  The lines move up and down as usual, and
@@ -279,7 +279,7 @@ to `ansicolumn` as they were; give them by `--ac` now.
     `L`, `<` and `>` are put in `LESSKEY_CONTENT`, to move by one column and to
     the ends; `g` and `G` go to the first and the last line.
 
-        nup -L *.txt
+        nup -L -V *.txt
 
     With `--no-paginate` and one input, which has nothing to put on the
     right, and with `-o`, which writes the pages as without it, this
@@ -387,7 +387,7 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     Show page number on the bottom border of each column, with the number
     of all the pages, as `3/12`.  With the
-    files side by side (more than one file, or `-V`), which can be long,
+    files side by side (`-V`), which can be long,
     it is shown on the top border as well, at the left, under the file
     name.  Enabled by default.  Use
     `--no-page-number` to disable.
@@ -457,9 +457,7 @@ to `ansicolumn` as they were; give them by `--ac` now.
     Set the pager command. Default is `NUP_PAGER` or `less +Gg`.
     When page mode is active, `NUP_PAGE_PAGER` takes precedence over
     `NUP_PAGER`.
-    Viewing multiple files (or `-V` parallel view), unless `--no-parallel`
-    is given, produces parallel
-    layout which has no page structure, so `nup` disables page mode
+    The files side by side (`-V`) have no pages, so `nup` disables page mode
     and `NUP_PAGE_PAGER` is not used there.
     The `PAGER` variable is not used to avoid an infinite loop when
     `PAGER` is set to `nup`.
@@ -794,9 +792,10 @@ Typical n-up usage:
     nup -F man perl            # no pagination
     nup -L man perl            # one row of pages, scrolled sideways
     nup -L -C4 man perl        # four pages on the screen at a time
-    nup -L *.txt               # files side by side, scrolled sideways
-    nup file1.txt file2.txt    # view files side by side
-    nup -C2 -w 170 a.txt b.txt # 2 columns, width 170
+    nup file1.txt file2.txt    # view files one after another
+    nup -V file1.txt file2.txt # view files side by side
+    nup -L -V *.txt            # files side by side, scrolled sideways
+    nup -C2 -w 170 file.txt    # 2 columns, width 170
     nup -e ./script.sh         # force command mode for a file
     nup -o nup.pdf man nup     # print to PDF (requires ansi2pdf)
     nup -T a4p -C1 file | lpr  # print on A4 in portrait

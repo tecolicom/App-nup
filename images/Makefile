@@ -22,7 +22,7 @@ IMAGES = nup-parallel.png nup-grid.png nup-green-board.png mdee.png
 all: $(IMAGES)
 
 nup-parallel.png:
-	./capture.sh -o $(CURDIR)/$@ -- 'cd $(CURDIR)/.. && nup script/nup lib/App/optex/up.pm'
+	./capture.sh -o $(CURDIR)/$@ -- 'cd $(CURDIR)/.. && nup -V script/nup lib/App/optex/up.pm'
 
 nup-grid.png:
 	./capture.sh -r 51 -d 4 -o $(CURDIR)/$@ -- '$(MAN) nup -C2,2 man dozo'

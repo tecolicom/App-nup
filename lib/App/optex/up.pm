@@ -105,7 +105,7 @@ split evenly across columns.  Page mode is the default.
 Note that L<App::ansicolumn> uses parallel layout when multiple
 files are given, which has no page structure.  Specify this option
 in such cases so that C<NUP_PAGE_PAGER> is not used (the L<nup>
-command does this automatically).
+command does this for C<-V>, and gives C<--no-parallel> without it).
 
 =item B<-A>, B<--auto-paginate>
 
@@ -134,13 +134,13 @@ C<j> and C<k>, the down and up arrows, C<d> and C<u>, C<^D> and
 C<^U>, and the return key, and C<J> and C<K> go to the right and the
 left end.  With C<--no-parallel>, which the L<nup> command gives for
 more than one file, each file has a row of its own, and the keys from
-C<j> to C<K> move by the file, to the left end of its row.  With less 710 or
+C<j> to C<K> move by the file, and the row is not shifted.  With less 710 or
 later, C<l>, C<.>, the right arrow and ESC-) stop at the right end.
 The build of less in tecolicom/tap does more; see
 L<nup/"LESS INTEGRATION">.
 
 With C<--no-paginate>, it is for the files side by side, as the
-L<nup> command gives it for more than one file: each file is a column
+L<nup> command gives it for C<-V>: each file is a column
 of its own, the columns go on to the right, and only C<h>, C<l>, C<,>,
 C<.>, the arrow keys, ESC-( and ESC-), C<H>, C<L>, C<E<lt>> and
 C<E<gt>> are put in C<LESSKEY_CONTENT>.  One input without pages
@@ -783,11 +783,10 @@ sub finalize {
         # A page has the height of the screen, and there is nothing
         # below it, so that they move as space and b.  With
         # --no-parallel, which nup gives for more than one file, each
-        # file has a row of its own: they move by the screen (^F and
-        # ^B) to the next and the previous file, and to the left end
-        # (H), where a short file has its pages.
+        # file has a row of its own: they move by the screen to the
+        # next and the previous file, and the shift is kept.
         my($down, $up, $last, $first) = grep({ $_ eq '--no-parallel' } @passthru)
-            ? ('noaction ^FH', 'noaction ^BH', 'noaction \e>H', 'noaction \e<H')
+            ? qw(forw-screen back-screen goto-end goto-line)
             : ("noaction $fwd", "noaction $back", $end, 'no-scroll');
 
         # NUP_LESSKEY gives the keys in place of these; an empty one
