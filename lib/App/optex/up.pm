@@ -126,7 +126,8 @@ no top line.  The L<nup> command gives it.
 
 Automatically disable page mode when only one column fits the
 terminal.  The border is not drawn then (C<none>), unless
-C<--bs> is given, and the text takes the whole width.
+C<--bs> is given, and the text takes the whole width.  It does nothing
+for files one after another (C<--no-parallel>).
 
 =item B<-L>, B<-->[B<no->]B<lateral>
 
@@ -679,11 +680,17 @@ sub finalize {
     ## Pager
     ##
 
+    # -A is not for files one after another (nup gives --no-parallel for
+    # them): the border has their names, and without it and the pages
+    # nothing would tell where a file ends
+    my $auto = $config->{'auto-paginate'}
+        && !grep { $_ eq '--no-parallel' } @passthru;
+
     # -A with --lateral: one column has nothing to put on the right, and
     # --lateral is turned off, so that -A takes the pages away.  The
     # marks of the ends of the row (%L and %R of a label) are taken
     # away as well (MANPAGER='nup -A -L')
-    if ($lateral and $config->{'auto-paginate'} and $cols <= 1) {
+    if ($lateral and $auto and $cols <= 1) {
         $lateral = undef;
         push @passthru, '--mark', 'LEFT_END=', '--mark', 'RIGHT_END=';
     }
@@ -692,7 +699,7 @@ sub finalize {
     # which is for the pages), and nothing for the border to part,
     # so it is not drawn (none), unless --bs is given, and its margin is
     # not taken (--inset=0), to use the whole width
-    my $single       = $config->{'auto-paginate'} && $cols <= 1 && !$lateral
+    my $single       = $auto && $cols <= 1 && !$lateral
                        && !defined $rows;
     my $no_page      = !$config->{paginate} || $single;
     my @border       = defined $config->{'border-style'} ? "--bs=$config->{'border-style'}"

@@ -177,6 +177,9 @@ to `ansicolumn` as they were; give them by `--ac` now.
     (`-C1,2`) are kept.  The border is not drawn
     then (`none`), unless `--bs` is given, and the text takes the whole width.
 
+    It does nothing for more than one file shown one after another: the
+    pages and the border, which has the name of each file, are kept.
+
 - **-L**, **--lateral**
 
     Put all the pages in one row, however wide it becomes, instead of

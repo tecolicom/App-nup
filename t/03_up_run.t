@@ -694,4 +694,16 @@ subtest 'auto-paginate without border' => sub {
     like $r->stdout, qr/ --bs=heavy-box /, 'one column without -A: the border is heavy-box';
 };
 
+# -A does nothing for files one after another (--no-parallel, by nup):
+# without the border and the pages, nothing would tell where a file ends
+subtest 'auto-paginate with files one after another' => sub {
+    my $r = run_apart('-Mup --debug=1 --dryrun -A -w 80 --no-parallel -- ansicolumn FILE FILE');
+    like $r->stderr, qr/^debug: paginate=1 /m, 'one column: the pages are kept';
+    like $r->stdout, qr/ --bs=heavy-box /, '... with the border';
+    unlike $r->stdout, qr/--no-page/, '... and ansicolumn makes the pages';
+    $r = run_apart('-Mup --debug=1 --dryrun -A -L -w 80 --no-parallel -- ansicolumn FILE FILE');
+    like $r->stderr, qr/^debug: paginate=1 \(--lateral\) lateral=1 /m, '-L is kept';
+    unlike $r->stdout, qr/--mark LEFT_END= /, '... with the marks';
+};
+
 done_testing;

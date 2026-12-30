@@ -642,6 +642,9 @@ where single-column page splitting wastes space.  Pages with rows
 (C<-C1,2>) are kept.  The border is not drawn
 then (C<none>), unless C<--bs> is given, and the text takes the whole width.
 
+It does nothing for more than one file shown one after another: the
+pages and the border, which has the name of each file, are kept.
+
 =item B<-L>, B<--lateral>
 
 Put all the pages in one row, however wide it becomes, instead of
