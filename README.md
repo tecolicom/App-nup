@@ -220,6 +220,10 @@ to `ansicolumn` as they were; give them by `--ac` now.
     With one file or a command, there is nothing to go down to, and they do
     nothing.
 
+    The name of the file has a triangle on each side in the same way, as
+    `▴ file ▿`: up for a file above, and down for a file below.  They are
+    the `%U` and `%D` of the `--label` option of `ansicolumn`.
+
     The help of `less` on `h` and `H` is then on no key, and `g` and
     `G` no longer go to the first and the last line; `K` and `J` do.
     A count before `.` is taken for a decimal point of the number by

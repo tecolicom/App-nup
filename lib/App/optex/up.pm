@@ -685,7 +685,9 @@ sub finalize {
     # away as well (MANPAGER='nup -A -L')
     if ($lateral and $config->{'auto-paginate'} and $cols <= 1) {
         $lateral = undef;
-        push @passthru, '--mark', 'LEFT_END=', '--mark', 'RIGHT_END=';
+        # and those of the files above and below (%U and %D)
+        push @passthru, map { ('--mark', "$_=") }
+            qw(UP UP_END DOWN DOWN_END LEFT_END RIGHT_END);
     }
 
     # -A with one column: no pages (unless the number of rows is given,
