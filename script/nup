@@ -463,9 +463,10 @@ if [[ -v filename ]]; then
         path)    filename=%F ;;
         *) echo "$myname: --filename: name or path expected, not '$filename'" >&2; exit 2 ;;
     esac
-    # a row for each file (--lateral): a mark on each side of the name, as
-    # those of the number below, for the files above and below
-    if [[ $lateral && $one_by_one && ${paginate:-} ]]; then
+    # files one after another: a mark on each side of the name, as those
+    # of the number below, for the pages and the files above and below,
+    # but not on paper or in a file, which are not scrolled
+    if [[ $one_by_one && ! " ${up_opts[*]} " =~ " "(-o|--output|-T|--device)[=\ ] ]]; then
         up_opts+=(--name-label "%U$filename%D"
                   --mark "UP=▴ " --mark "UP_END=▵ " --mark "DOWN= ▾" --mark "DOWN_END= ▿")
     elif [[ $side_by_side || $one_by_one ]]; then
@@ -684,9 +685,8 @@ with fewer pages may have none there: C<H> goes back to the left end.
 With one file or a command, there is nothing to go down to, and they do
 nothing.
 
-The name of the file has a triangle on each side in the same way, as
-C<▴ file ▿>: up for a file above, and down for a file below.  They are
-the C<%U> and C<%D> of the C<--label> option of C<ansicolumn>.
+The name of the file has a triangle on each side in the same way, for
+the files above and below; see C<--filename>.
 
 The help of C<less> on C<h> and C<H> is then on no key, and C<g> and
 C<G> no longer go to the first and the last line; C<K> and C<J> do.
@@ -763,6 +763,13 @@ C<--no-filename> to disable.
 
 With a border style without the top line, as C<frame:bc>, the paths are
 in a line above the files side by side, and not shown otherwise.
+
+When the files are one after another, the name has a triangle on each
+side, as C<▴ file ▿>, which tells that there is more above or below: the
+triangle is filled when there is a page of the file or another file
+there, and open at the top and the bottom.  They are the C<%U> and C<%D>
+of the C<--label> option of C<ansicolumn>; give other marks by its
+C<--mark>.  They are not put with C<-o> and C<-T>.
 
 =back
 

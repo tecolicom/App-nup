@@ -79,7 +79,7 @@ subtest 'help' => sub {
 subtest 'file view mode (default)' => sub {
     my $out = nup('script/nup cpanfile');
     like $out, qr/optex -Mup/, 'uses optex -Mup';
-    like $out, qr{ --name-label %f }, 'the name of the file passed to up.pm';
+    like $out, qr{ --name-label %U%f%D }, 'the name of the file passed to up.pm';
     like $out, qr/-- ansicolumn/, 'runs ansicolumn';
     like $out, qr/script\/nup/, 'includes first file';
     like $out, qr/cpanfile/, 'includes second file';
@@ -109,7 +109,7 @@ subtest 'filename option' => sub {
     }
     like nup('-V --no-filename script/nup cpanfile'), qr/ --no-filename /, 'side by side: no header of ansicolumn';
     unlike nup($_), qr/--name-label/, "none for: $_" for 'script/nup', 'date', '-V script/nup', '-';
-    like nup('--no-filename --filename=name script/nup cpanfile'), qr/ --name-label %f /, 'the last counts';
+    like nup('--no-filename --filename=name script/nup cpanfile'), qr/ --name-label %U%f%D /, 'the last counts';
     like `$script -n --filename=foo script/nup 2>&1`, qr/name or path expected/, 'a wrong value';
 };
 
@@ -316,10 +316,13 @@ subtest 'marks of --lateral' => sub {
     like nup('-L script/nup cpanfile'), $file, 'files one after another: beside the name';
     like nup('-L --ac --pages -- -'), $file, '... in one input';
     like nup('-L --filename=path script/nup cpanfile'), qr/ --name-label %U%F%D /, '... beside the path';
+    like nup('script/nup cpanfile'), $file, '... without -L';
+    like nup('-F script/nup cpanfile'), $file, '... without pages';
     unlike nup($_), qr/%U/, "no mark beside the name: $_"
-        for '-L script/nup', '-L -V script/nup cpanfile', '-L -F script/nup cpanfile';
+        for 'script/nup', '-L script/nup', '-V script/nup cpanfile', '-L -V script/nup cpanfile',
+            '-o /dev/null script/nup cpanfile';
     unlike nup('script/nup'), qr/%[LR]|--mark/, 'no mark without -L';
-    unlike nup('script/nup cpanfile'), qr/%[LR]|--mark/, 'no mark without -L, two files';
+    unlike nup('script/nup cpanfile'), qr/%[LR]|LEFT|RIGHT/, 'no mark without -L, two files';
     unlike nup('-L -F script/nup'), qr/%[LR]|--mark/, 'no mark when -L is turned off';
     unlike nup('-L --no-lateral script/nup'), qr/%[LR]|--mark/, 'no mark with --no-lateral after -L';
     like nup('--no-lateral -L script/nup'), $mark, 'the marks with -L after --no-lateral';

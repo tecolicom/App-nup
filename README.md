@@ -220,9 +220,8 @@ to `ansicolumn` as they were; give them by `--ac` now.
     With one file or a command, there is nothing to go down to, and they do
     nothing.
 
-    The name of the file has a triangle on each side in the same way, as
-    `▴ file ▿`: up for a file above, and down for a file below.  They are
-    the `%U` and `%D` of the `--label` option of `ansicolumn`.
+    The name of the file has a triangle on each side in the same way, for
+    the files above and below; see `--filename`.
 
     The help of `less` on `h` and `H` is then on no key, and `g` and
     `G` no longer go to the first and the last line; `K` and `J` do.
@@ -299,6 +298,13 @@ to `ansicolumn` as they were; give them by `--ac` now.
 
     With a border style without the top line, as `frame:bc`, the paths are
     in a line above the files side by side, and not shown otherwise.
+
+    When the files are one after another, the name has a triangle on each
+    side, as `▴ file ▿`, which tells that there is more above or below: the
+    triangle is filled when there is a page of the file or another file
+    there, and open at the top and the bottom.  They are the `%U` and `%D`
+    of the `--label` option of `ansicolumn`; give other marks by its
+    `--mark`.  They are not put with `-o` and `-T`.
 
 ## Layout Options
 
