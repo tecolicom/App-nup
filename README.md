@@ -615,7 +615,8 @@ of `less` does more for the pages of `nup`.
 same as `h`, `j`, `k` and `l`.
 
                       pages       -L          -V          -V --paginate
-    j d ^D return     screen      next file   as usual    next page
+    j d ^D            screen      next file   as usual    next page
+    return            screen      top of next as usual    next page
     k u ^U            screen      prev file   as usual    prev page
     h                 nothing     prev page   prev file   prev file
     ,                 as usual    prev page   prev file   prev file
@@ -632,7 +633,9 @@ same as `h`, `j`, `k` and `l`.
 
 With `-L`, space and `b` move by all the pages on the screen.  The keys
 to go down and up keep the place in the row: a file with fewer pages may
-have none there, and `H` goes back to the left end.  With rows (`-C3,2`),
+have none there, and `H` goes back to the left end.  The return key
+goes to the first page of the next file, to read the files one after
+another.  With rows (`-C3,2`),
 they move by one file.  When all the files are on the screen, there is
 nothing to go down to, and they do nothing.
 

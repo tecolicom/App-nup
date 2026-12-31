@@ -152,9 +152,10 @@ as the arrow keys, C<H> and C<L> go to the left and the right end,
 and so do C<g> and C<G>, C<E<lt>> and C<E<gt>>, and space, C<f> and C<b>
 move to the right and to the left by the panes on the screen.  Each
 file has a row of its own, and C<j> and C<k>, the down and up arrows,
-C<d> and C<u>, C<^D> and C<^U>, and the return key move to the next and
+C<d> and C<u>, C<^D> and C<^U> move to the next and
 the previous file, and C<J> and C<K> to the last and the first one,
-without a shift; they do nothing with one file.  With less 710 or
+without a shift; they do nothing with one file.  The return key goes to
+the first page of the next file.  With less 710 or
 later, C<l>, C<.>, the right arrow and ESC-) stop at the right end.
 The build of less in tecolicom/tap does more; see
 L<nup/"LESS INTEGRATION">.
@@ -883,8 +884,9 @@ sub finalize {
                 # down and up: a file has a row of its own, as high as
                 # the screen or a part of it, and they move by the
                 # file.  The shift is kept, and nothing moves when all
-                # the files are on the screen.
-                @page_keys,
+                # the files are on the screen.  The return key goes to
+                # the left end as well, by the key of j.
+                map({ s/(\\[rn]) [^;]*/$1 no-scroll j/gr } @page_keys),
 
             ) : (
 

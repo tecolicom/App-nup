@@ -252,7 +252,7 @@ SH
         . "\\  noaction $fwd;f noaction $fwd;b noaction $back;"
         . "j forw-screen;k back-screen;\\kd forw-screen;\\ku back-screen;"
         . "d forw-screen;u back-screen;^D forw-screen;^U back-screen;"
-        . "\\r forw-screen;\\n forw-screen;"
+        . "\\r no-scroll j;\\n no-scroll j;"
         . "J goto-end;K goto-line";
     };
     like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
@@ -290,7 +290,7 @@ SH
             # with --lateral, the row of a file is as high as a pane
             for my $with ("-C2,$rows", "-C1,$rows -A") {
                 my $row = optex('-Mup', '--lateral', split(' ', $with), @cmd)->run->stdout;
-                like($row, qr/^KEYS: h left-scroll;.*;\Qj noaction ${h}e;k noaction ${h}y;\E/m,
+                like($row, qr/^KEYS: h left-scroll;.*;\Qj noaction ${h}e;k noaction ${h}y;\E.*\Q;\r no-scroll j;\E/m,
                      "--lateral $with: j and k by the height of a pane");
                 like($row, $rest ? qr/^LINES: -$rest$/m : qr/^LINES: $/m,
                      "--lateral $with: $rest lines of $body are left");
