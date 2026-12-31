@@ -169,9 +169,10 @@ With C<--no-paginate>, one input without C<-V> makes a column of each
 line.
 
 It is ignored with C<--output>, which writes the pages as without it.
-It cannot be used with rows (C<-R>, C<-C2,2>, C<-G>), but with C<-V>, or PDF output
-(C<--device>).  With C<--auto-paginate>, when only one column fits,
-it is turned off, and the page mode as well: one column has nothing
+With rows (C<-R>, C<-C2,2>, C<-G>), the screen shows as many files, one
+above another.  It cannot be used with PDF output
+(C<--device>).  With C<--auto-paginate>, when only one column fits
+and no rows are given, it is turned off, and the page mode as well: one column has nothing
 to put on the right.
 
 Without this option, when the output has pages and the pager is
@@ -625,18 +626,16 @@ sub finalize {
     ##
     ## All the pages are in one row, scrolled sideways by the pager.
     ## With -V, each file is a column of the row.
-    ## There are no rows, but for the pages of -V, which go on below, and
-    ## no sheet of paper.
+    ## With the number of rows, the screen shows as many files, each
+    ## in a row of its own.  There is no sheet of paper.
     ##
 
     # -o writes the pages as without it: the row out of the screen is
     # for the pager
     my $lateral = defined $output ? undef : $config->{lateral};
     if ($lateral) {
-        my $with = defined $config->{row} && !$side_by_side ? 'the number of rows (-R, -C, -G)'
-                 : $device ne 'tty'        ? 'PDF output (-T, -o)'
-                 : undef;
-        die "--lateral cannot be used with $with.\n" if $with;
+        die "--lateral cannot be used with PDF output (-T, -o).\n"
+            if $device ne 'tty';
     }
 
     ##
@@ -718,8 +717,9 @@ sub finalize {
     # -A with --lateral: one column has nothing to put on the right, and
     # --lateral is turned off, so that -A takes the pages away.  The
     # marks of the ends of the row (%L and %R of a label) are taken
-    # away as well (MANPAGER='nup -A -L')
-    if ($lateral and $auto and $cols <= 1) {
+    # away as well (MANPAGER='nup -A -L').  Not with the number of rows,
+    # which is for the pages.
+    if ($lateral and $auto and $cols <= 1 and !defined $rows) {
         $lateral = undef;
         push @passthru, '--mark', 'LEFT_END=', '--mark', 'RIGHT_END=';
     }
@@ -880,16 +880,10 @@ sub finalize {
                 "\\  noaction $fwd;f noaction $fwd;b noaction $back",
 
                 # down and up: a file has a row of its own, as high as
-                # the screen, and they move by the file.  The shift is
-                # kept, and nothing moves when there is one file.
-                "j forw-screen;k back-screen",
-                "\\kd forw-screen;\\ku back-screen",
-                "d forw-screen;u back-screen",
-                "^D forw-screen;^U back-screen",
-                "\\r forw-screen;\\n forw-screen",
-
-                # the last and the first file, in the direction of j and k
-                "J goto-end;K goto-line",
+                # the screen or a part of it, and they move by the
+                # file.  The shift is kept, and nothing moves when all
+                # the files are on the screen.
+                @page_keys,
 
             ) : (
 

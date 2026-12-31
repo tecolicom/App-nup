@@ -116,6 +116,12 @@ below.
         b1 b2
         c1 c2 c3 ->
 
+With the number of rows, as `-C3,2`, the screen shows as many files,
+one above another, and they are scrolled sideways together: a text and its
+translation, or two versions of a book, can be read on one screen.
+
+    nup -L -C3,2 alice.en.txt alice.ja.txt
+
 ## A column for each file: -V
 
 With `-V` (`--parallel`), a file is one column, as long as the file,
@@ -279,12 +285,16 @@ by a page or a file.  See ["Keys"](#keys) for all.
 
         nup -L man perlfunc
         nup -L -C4 README.md
+        nup -L -C3,2 alice.en.txt alice.ja.txt
+
+    With rows (`-R`, `-C3,2`, `-G`), a row is as high as the screen
+    divided by the number of them, and the screen shows as many files.
+    One file takes one of them.
 
     With `--no-paginate` and one input, which has nothing to put on the
     right, and with `-o`, which writes the pages as without it, this
-    option is ignored.  It cannot be used with rows (`-R`, `-C2,2`,
-    `-G`) or PDF output (`-T`).
-    With `-A`, when only one column fits, it is turned off, and the
+    option is ignored.  It cannot be used with PDF output (`-T`).
+    With `-A`, when only one column fits and no rows are given, it is turned off, and the
     page mode as well (`MANPAGER='nup -A -L'`).  The pages are laid out
     once, for the height of the terminal at that time.
 
@@ -620,8 +630,9 @@ same as `h`, `j`, `k` and `l`.
 
 With `-L`, space and `b` move by all the pages on the screen.  The keys
 to go down and up keep the place in the row: a file with fewer pages may
-have none there, and `H` goes back to the left end.  With one file or a
-command, there is nothing to go down to, and they do nothing.
+have none there, and `H` goes back to the left end.  With rows (`-C3,2`),
+they move by one file.  When all the files are on the screen, there is
+nothing to go down to, and they do nothing.
 
 The help of `less` on `h` and `H` is then on no key, and `g` and
 `G` no longer go to the first and the last line; `K` and `J` do.

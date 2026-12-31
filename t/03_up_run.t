@@ -286,6 +286,17 @@ SH
             like($out, qr/^KEYS: \Q$row_keys\E$/m, "$rows rows: keys by the height of a pane");
             like($out, $rest ? qr/^LINES: -$rest$/m : qr/^LINES: $/m,
                  "$rows rows: $rest lines of $body are left");
+
+            # with --lateral, the row of a file is as high as a pane
+            for my $with ("-C2,$rows", "-C1,$rows -A") {
+                my $row = optex('-Mup', '--lateral', split(' ', $with), @cmd)->run->stdout;
+                like($row, qr/^KEYS: h left-scroll;.*;\Qj noaction ${h}e;k noaction ${h}y;\E/m,
+                     "--lateral $with: j and k by the height of a pane");
+                like($row, $rest ? qr/^LINES: -$rest$/m : qr/^LINES: $/m,
+                     "--lateral $with: $rest lines of $body are left");
+            }
+            is(scalar(() = run("-Mup --lateral -C2,$rows --no-pager -- seq 1000")->stdout =~ /\n/g),
+               $h, "--lateral with $rows rows: one row of the pages");
         }
         like(optex('-Mup', "-C1,$rows", '-A', @cmd)->run->stdout,
              qr/^LINES: -$left$/m, 'pages with one pane, rows and --auto-paginate');
@@ -418,10 +429,8 @@ SH
     is($other->status, 0, 'another pager gets no option of less');
 
     # what makes no sense with one row of pages
-    for my $with ('-R2', '-C2,2', '-G2x2', '-T a4') {
-        isnt(run("-Mup --lateral $with --no-pager -- true")->status, 0,
-             "--lateral with $with fails");
-    }
+    isnt(run("-Mup --lateral -T a4 --no-pager -- true")->status, 0,
+         "--lateral with -T a4 fails");
 
     # -o writes the pages as without --lateral
     use File::Temp ();

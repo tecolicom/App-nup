@@ -606,6 +606,12 @@ below.
         b1 b2
         c1 c2 c3 ->
 
+With the number of rows, as C<-C3,2>, the screen shows as many files,
+one above another, and they are scrolled sideways together: a text and its
+translation, or two versions of a book, can be read on one screen.
+
+    nup -L -C3,2 alice.en.txt alice.ja.txt
+
 =head2 A column for each file: -V
 
 With C<-V> (C<--parallel>), a file is one column, as long as the file,
@@ -774,12 +780,16 @@ the screens are the same as without C<-L>.
 
     nup -L man perlfunc
     nup -L -C4 README.md
+    nup -L -C3,2 alice.en.txt alice.ja.txt
+
+With rows (C<-R>, C<-C3,2>, C<-G>), a row is as high as the screen
+divided by the number of them, and the screen shows as many files.
+One file takes one of them.
 
 With C<--no-paginate> and one input, which has nothing to put on the
 right, and with C<-o>, which writes the pages as without it, this
-option is ignored.  It cannot be used with rows (C<-R>, C<-C2,2>,
-C<-G>) or PDF output (C<-T>).
-With C<-A>, when only one column fits, it is turned off, and the
+option is ignored.  It cannot be used with PDF output (C<-T>).
+With C<-A>, when only one column fits and no rows are given, it is turned off, and the
 page mode as well (C<MANPAGER='nup -A -L'>).  The pages are laid out
 once, for the height of the terminal at that time.
 
@@ -1137,8 +1147,9 @@ same as C<h>, C<j>, C<k> and C<l>.
 
 With C<-L>, space and C<b> move by all the pages on the screen.  The keys
 to go down and up keep the place in the row: a file with fewer pages may
-have none there, and C<H> goes back to the left end.  With one file or a
-command, there is nothing to go down to, and they do nothing.
+have none there, and C<H> goes back to the left end.  With rows (C<-C3,2>),
+they move by one file.  When all the files are on the screen, there is
+nothing to go down to, and they do nothing.
 
 The help of C<less> on C<h> and C<H> is then on no key, and C<g> and
 C<G> no longer go to the first and the last line; C<K> and C<J> do.
