@@ -1134,11 +1134,13 @@ same as C<h>, C<j>, C<k> and C<l>.
                       pages       -L          -V          -V --paginate
     j d ^D return     screen      next file   as usual    next page
     k u ^U            screen      prev file   as usual    prev page
-    h ,               as usual    prev page   prev file   prev file
+    h                 nothing     prev page   prev file   prev file
+    ,                 as usual    prev page   prev file   prev file
     l .               as usual    next page   next file   next file
     space f           as usual    right by    as usual    as usual
     b                 as usual    left by     as usual    as usual
-    < H               as usual    left end    left end    left end
+    H                 nothing     left end    left end    left end
+    <                 as usual    left end    left end    left end
     > L               as usual    right end   right end   right end
     g                 as usual    left end    as usual    as usual
     G                 as usual    right end   as usual    as usual
@@ -1151,7 +1153,9 @@ have none there, and C<H> goes back to the left end.  With rows (C<-C3,2>),
 they move by one file.  When all the files are on the screen, there is
 nothing to go down to, and they do nothing.
 
-The help of C<less> on C<h> and C<H> is then on no key, and C<g> and
+C<h> and C<H> never show the help of C<less>, which knows nothing of
+these keys: they do nothing where there is nothing on the left, without
+pages too.  The F1 key still shows it.  With C<-L>, C<g> and
 C<G> no longer go to the first and the last line; C<K> and C<J> do.
 A count before C<.> is taken for a decimal point of the number by
 C<less>; give it to the right arrow instead, as C<3> and the right
@@ -1195,7 +1199,7 @@ in one line, joined by C<;>, as C<h left-scroll;l right-scroll;...>,
 and space is written C<\ >, a backslash and a space.
 
 C<NUP_LESSKEY> is for the row of C<-L> and C<-V>; when it is set, the keys
-of the pages without them are not added either.
+without them are not added either.
 
 =head2 Versions
 
@@ -1216,7 +1220,8 @@ C<h>, C<l>, C<,>, C<.>, the arrow keys, ESC-( and ESC-), C<H>, C<L>, C<g>, C<G>,
 C<E<lt>>, C<E<gt>>, space, C<f>, C<b>, C<j>, C<k>, C<d>, C<u>, C<^D>, C<^U>,
 the return key, C<J> and C<K>.
 Without C<-L>, the keys are C<j>, C<k>, the down and up arrows, C<d>,
-C<u>, C<^D>, C<^U>, the return key, C<J> and C<K>.
+C<u>, C<^D>, C<^U>, the return key, C<J> and C<K>, and C<h> and C<H>,
+which do nothing.
 An older C<less> ignores it.
 
 =item C<less> 710

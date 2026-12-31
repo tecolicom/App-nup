@@ -617,11 +617,13 @@ same as `h`, `j`, `k` and `l`.
                       pages       -L          -V          -V --paginate
     j d ^D return     screen      next file   as usual    next page
     k u ^U            screen      prev file   as usual    prev page
-    h ,               as usual    prev page   prev file   prev file
+    h                 nothing     prev page   prev file   prev file
+    ,                 as usual    prev page   prev file   prev file
     l .               as usual    next page   next file   next file
     space f           as usual    right by    as usual    as usual
     b                 as usual    left by     as usual    as usual
-    < H               as usual    left end    left end    left end
+    H                 nothing     left end    left end    left end
+    <                 as usual    left end    left end    left end
     > L               as usual    right end   right end   right end
     g                 as usual    left end    as usual    as usual
     G                 as usual    right end   as usual    as usual
@@ -634,7 +636,9 @@ have none there, and `H` goes back to the left end.  With rows (`-C3,2`),
 they move by one file.  When all the files are on the screen, there is
 nothing to go down to, and they do nothing.
 
-The help of `less` on `h` and `H` is then on no key, and `g` and
+`h` and `H` never show the help of `less`, which knows nothing of
+these keys: they do nothing where there is nothing on the left, without
+pages too.  The F1 key still shows it.  With `-L`, `g` and
 `G` no longer go to the first and the last line; `K` and `J` do.
 A count before `.` is taken for a decimal point of the number by
 `less`; give it to the right arrow instead, as `3` and the right
@@ -678,7 +682,7 @@ in one line, joined by `;`, as `h left-scroll;l right-scroll;...`,
 and space is written `\ `, a backslash and a space.
 
 `NUP_LESSKEY` is for the row of `-L` and `-V`; when it is set, the keys
-of the pages without them are not added either.
+without them are not added either.
 
 ## Versions
 
@@ -697,7 +701,8 @@ of the pages without them are not added either.
     `<`, `>`, space, `f`, `b`, `j`, `k`, `d`, `u`, `^D`, `^U`,
     the return key, `J` and `K`.
     Without `-L`, the keys are `j`, `k`, the down and up arrows, `d`,
-    `u`, `^D`, `^U`, the return key, `J` and `K`.
+    `u`, `^D`, `^U`, the return key, `J` and `K`, and `h` and `H`,
+    which do nothing.
     An older `less` ignores it.
 
 - `less` 710

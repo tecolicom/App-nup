@@ -261,13 +261,13 @@ SH
     # Without --lateral, the pages fill the screen and go on below:
     # the keys to go down and up move by the screen as space and b.
     # Without pages, they move by the line as usual.
-    my $page_keys = 'j forw-screen;k back-screen;\\kd forw-screen;\\ku back-screen;d forw-screen;u back-screen;^D forw-screen;^U back-screen;\\r forw-screen;\\n forw-screen;J goto-end;K goto-line';
+    my $page_keys = 'h noaction;H noaction;j forw-screen;k back-screen;\\kd forw-screen;\\ku back-screen;d forw-screen;u back-screen;^D forw-screen;^U back-screen;\\r forw-screen;\\n forw-screen;J goto-end;K goto-line';
     like(optex('-Mup', '-C2', @cmd)->run->stdout,
          qr/^KEYS: \Q$page_keys\E$/m, 'keys of the pages without --lateral');
     like(optex('-Mup', '-C2', '--no-paginate', @cmd)->run->stdout,
-         qr/^KEYS: $/m, 'no keys without pages');
+         qr/^KEYS: h noaction;H noaction$/m, 'only h and H without pages');
     like(optex('-Mup', '-C1', '-A', @cmd)->run->stdout,
-         qr/^KEYS: $/m, 'no keys with one pane and --auto-paginate');
+         qr/^KEYS: h noaction;H noaction$/m, 'only h and H with one pane and --auto-paginate');
     # With rows, the keys to go down and up move by the height of a
     # pane, and the screen of less is made as high as the rows, by
     # LESS_LINES, when they do not fill it
@@ -301,7 +301,7 @@ SH
         like(optex('-Mup', "-C1,$rows", '-A', @cmd)->run->stdout,
              qr/^LINES: -$left$/m, 'pages with one pane, rows and --auto-paginate');
         like(optex('-Mup', "-C2,$rows", '--no-paginate', @cmd)->run->stdout,
-             qr/^KEYS: \nLINES: $/m, 'rows without pages');
+             qr/^KEYS: h noaction;H noaction\nLINES: $/m, 'rows without pages');
         local $ENV{LESS_LINES} = 20;
         like(optex('-Mup', "-C2,$rows", @cmd)->run->stdout,
              qr/^LINES: 20$/m, 'LESS_LINES of the user is kept');

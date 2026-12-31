@@ -180,7 +180,8 @@ C<less>, C<j> and C<k>, the down and up arrows, C<d> and C<u>, C<^D>
 and C<^U>, and the return key are put in C<LESSKEY_CONTENT> to move by the screen as space and C<b> do,
 or by the height of a pane when the number of rows is set, and
 C<J> and C<K> to go to the last and the first page, unless
-C<NUP_LESSKEY> is set.
+C<NUP_LESSKEY> is set.  C<h> and C<H> do nothing then, with pages or
+not, in place of the help of C<less>.
 
 =item B<--pager>=I<COMMAND>
 
@@ -896,14 +897,16 @@ sub finalize {
     }
 
     ##
-    ## Pages without --lateral, with less: keys
+    ## Without --lateral, with less: keys
     ##
-    ## The pages fill the screen and go on below.  NUP_LESSKEY is for
-    ## --lateral, and when it is set, these keys are not added.
+    ## The pages fill the screen and go on below.  h and H, which go to
+    ## the left with --lateral, do nothing, in place of the help of less.
+    ## NUP_LESSKEY is for --lateral, and when it is set, these keys are
+    ## not added.
     ##
 
-    elsif (!$lateral and !$no_page and !defined $ENV{NUP_LESSKEY} and $less) {
-        add_lesskey(join ';', @page_keys);
+    elsif (!$lateral and !defined $ENV{NUP_LESSKEY} and $less) {
+        add_lesskey(join ';', 'h noaction;H noaction', $no_page ? () : @page_keys);
     }
 
     ##
