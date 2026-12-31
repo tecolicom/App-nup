@@ -118,12 +118,34 @@ subtest 'parallel option: files side by side' => sub {
         my $out = nup($args);
         like $out, qr/ -V /, "$args: passed to ansicolumn";
         like $out, qr/--no-paginate/, '... no pages';
+        like $out, qr/ --files=2 --lateral /, '... in one row';
     }
-    # nothing is put side by side
-    unlike nup("-V $_"), qr/ -V |--no-parallel|--no-paginate|--name-label/, "-V does nothing for: $_"
-        for 'script/nup', 'script/nup -w 100', '- --boundary=word', 'date', 'man nup';
+    # one input is a column in the same way
+    for ('script/nup', 'script/nup -w 100', '- --boundary=word', 'date', 'man nup') {
+        my $out = nup("-V $_");
+        like $out, qr/ -V --files=1 --no-lateral .*--no-paginate/, "one column: $_";
+        unlike $out, qr/--no-parallel|--name-label|%L/, '... without a name';
+    }
+    like nup('-V --no-lateral --ac --pages -- -'), qr/ --files=0 --no-lateral .*--number-label %n/,
+        '--no-lateral with --pages: one file, as the caller tells';
+    # pages only by --paginate
+    for ('script/nup', 'script/nup cpanfile', 'date') {
+        unlike nup("-V --paginate $_"), qr/--no-paginate/, "--paginate: $_";
+        unlike nup("--paginate -V $_"), qr/--no-paginate/, '... before -V';
+        like nup("-V --paginate -F $_"), qr/--no-paginate/, '... and -F after it';
+    }
+    like nup('-V --paginate script/nup cpanfile'), qr/ --name-label %U%f%D .*--number-label %L%n/,
+        '--paginate: the marks beside the name and the number';
+    # -L makes no difference
+    is nup('-V -L script/nup cpanfile') =~ s/ -L / /r, nup('-V script/nup cpanfile'), '-V -L';
+    # on paper and in a file, those which do not fit are below
+    for ('-T a4', '-o out.pdf', '-o /dev/null', '-L -T a4') {
+        my $out = nup("-V $_ script/nup cpanfile");
+        like $out, qr/ -V --files=2 --no-lateral /, "$_: not in one row";
+        unlike $out, qr/%[LRUD]/, '... no marks';
+    }
     # one input divided into files by --pages of ansicolumn, as mdee gives
-    like nup("-V --ac --pages $_"), qr/ -V .*--no-paginate --pages -- ansicolumn/, "--ac --pages $_"
+    like nup("-V --ac --pages $_"), qr/ -V --files=0 --lateral .*--no-paginate --pages -- ansicolumn/, "--ac --pages $_"
         for '--', '-- -';
 };
 
@@ -299,8 +321,8 @@ subtest 'page number' => sub {
     # up.pm puts it on the border, at the same place for all
     for ('script/nup', 'script/nup cpanfile', '-V script/nup cpanfile', 'date', '-F script/nup') {
         my $out = nup($_);
-        like $out, qr{ --number-label %n/%N }, $_;
-        unlike nup("--no-page-number $_"), qr/--number-label/, "... --no-page-number";
+        like $out, qr{ --number-label (?:%L)?%n/%N(?:%R)? }, $_;
+        unlike nup("--no-page-number $_"), qr{%n/%N}, "... --no-page-number";
     }
 };
 
@@ -328,8 +350,8 @@ subtest 'marks of --lateral' => sub {
     like nup('--no-lateral -L script/nup'), $mark, 'the marks with -L after --no-lateral';
     like nup('-L --no-page-number script/nup'), qr/--number-label %L%R --mark/,
         'the marks without the page number';
-    like nup('-L -V --no-page-number script/nup cpanfile'), qr/--number-label %L%R --mark/,
-        'the marks without the number, files side by side';
+    unlike nup("$_ --no-page-number script/nup cpanfile"), qr/--number-label|LEFT/,
+        "no mark without the number, files side by side: $_" for '-V', '-L -V';
 };
 
 subtest 'highlight' => sub {

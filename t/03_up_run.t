@@ -706,4 +706,74 @@ subtest 'auto-paginate with files one after another' => sub {
     unlike $r->stdout, qr/--mark LEFT_END= /, '... with the marks';
 };
 
+# -V: each file is a column, and with pages they go on below
+subtest 'files side by side' => sub {
+    use File::Temp ();
+    my $dir = File::Temp->newdir;
+    my %n = (a => 12, b => 3);
+    for my $n (keys %n) {
+        open my $fh, '>', "$dir/$n" or die;
+        print $fh "$n$_\n" for 1 .. $n{$n};
+    }
+    my $run = sub {
+        my $out = optex('-Mup', '--no-pager', '-w60', @_)->run->stdout;
+        $out =~ s/\e\[[\d;]*[mK]//gr;
+    };
+    my @file = ('--', 'ansicolumn', "$dir/a", "$dir/b");
+    my @v = (qw(-V --files=2 --lateral -C2 -P7 --number-label %n/%N));
+    my $out = $run->(@v, '--no-paginate', @file);
+    is(() = $out =~ m{/2 }g, 2, 'no pages, with -P: the number of the file');
+    $out = $run->(@v, @file);
+    is_deeply([ $out =~ m{ (\d/\d) }g ], [ qw(1/3 1/1 2/3 3/3) ], 'pages: the number of the page of the file');
+    like($out, qr/a6 .*\n.*a7|a5 .*\n/, '... of the file');
+    # no more columns than the files
+    for ([2, 400, 2], [1, 400, 1], [0, 400, 4], [3, 200, 2]) {
+        my($files, $w, $panes) = @$_;
+        like(run_apart("-Mup --dryrun -w $w -V --files=$files --no-paginate -- ansicolumn FILE")->stdout,
+             qr/ -w$w -C$panes /, "$files files in $w columns: $panes panes");
+    }
+};
+
+# -A does nothing for more than one file side by side either
+subtest 'auto-paginate with files side by side' => sub {
+    my $r = run_apart('-Mup --debug=1 --dryrun -A -w 80 -V --files=2 --lateral --no-paginate -- ansicolumn FILE FILE');
+    like $r->stdout, qr/ --bs=heavy-box /, 'one column: the border is kept';
+    like $r->stderr, qr/ lateral=1 /m, '... and the row';
+    $r = run_apart('-Mup --dryrun -A -w 80 -V --files=1 --no-lateral --no-paginate -- ansicolumn FILE');
+    like $r->stdout, qr/ --bs=none /, 'one file: no border';
+};
+
+subtest 'labels of the user' => sub {
+    for (['--label', 'NW=USER'], ['--label=nw=USER'], ['--page-label', 'NW=USER']) {
+        my $r = run_apart("-Mup --dryrun --no-parallel --name-label=%f @$_ -- ansicolumn FILE FILE");
+        unlike $r->stdout, qr/%f/, "@$_: in place of the name";
+    }
+    my $r = run_apart('-Mup --dryrun --no-parallel --name-label=%f --label NE=USER -- ansicolumn FILE FILE');
+    like $r->stdout, qr/%f/, 'at another place: with the name';
+};
+
+subtest 'numbers of panes' => sub {
+    for (['-C0', 'columns'], ['-C2,0', 'rows'], ['-R0', 'rows'], ['-G0x2', 'columns']) {
+        my $r = run_apart("-Mup --dryrun $_->[0] -- ansicolumn FILE");
+        like $r->stderr, qr/^Invalid number of $_->[1]: 0$/m, $_->[0];
+    }
+    unlike run_apart('-Mup --dryrun -C2,2 -V --files=2 --lateral -- ansicolumn FILE FILE')->stderr,
+        qr/cannot/, 'rows with -V --lateral';
+    like run_apart('-Mup --dryrun -L --fillup=page -- ansicolumn FILE')->stdout, qr/--fillup=pane /,
+        '--lateral: the row is not filled to its end';
+};
+
+subtest 'keys with files side by side' => sub {
+    my $key = sub {
+        run_apart("-Mup --debug=1 --dryrun --pager=less -V --files=2 --lateral @_ -- ansicolumn FILE FILE")->stderr
+            =~ /^debug: lesskey=(.*)/m ? $1 : '';
+    };
+    my $k = $key->('--no-paginate');
+    like $k, qr/(?:^|;)h left-scroll;/, 'h and l move by the file';
+    unlike $k, qr/(?:^|;)(?:j|g|\\ ) /, 'the other keys as usual';
+    $k = $key->('');
+    like $k, qr/;j forw-screen;k back-screen;/, 'pages: j and k move by the page';
+    unlike $k, qr/(?:^|;)(?:g|\\ ) /, '... g and space as usual';
+};
+
 done_testing;
