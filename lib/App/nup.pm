@@ -1,6 +1,6 @@
 package App::nup;
 
-our $VERSION = "2.07";
+our $VERSION = "2.08";
 
 1;
 =encoding utf-8
@@ -11,7 +11,7 @@ nup - n-up, multi-column paged output for commands and files
 
 =head1 VERSION
 
-Version 2.07
+Version 2.08
 
 =head1 SYNOPSIS
 
@@ -24,11 +24,12 @@ Version 2.07
      -n  --dryrun           dry-run mode
      -e  --exec             execute command mode
          --alias=CMD=OPTS   set command alias
-     -V  --[no-]parallel    show files side by side
+     -V  --[no-]parallel    each file in a column, the next one on the right
      -D  --document         document mode (default: on)
+         --paginate         divide the columns of -V into pages
      -F  --no-paginate      disable page mode
      -A  --auto-paginate    auto disable page mode for single column
-     -L  --lateral          pages or files in one row, scrolled sideways
+     -L  --lateral          each file in a row, the next one below
      -H  --filename[=path]  file name, or path, on border (default: on)
      -C  --pane=#[,#]       number of columns, and rows (e.g., 2,2)
      -1 .. -9               same as -C1 .. -C9
@@ -93,6 +94,81 @@ command, and C<nup> does not look at them.
 Up to version 1.x, the arguments after the first file name were given
 to C<ansicolumn> as they were; give them by C<--ac> now.
 
+=head1 LAYOUT
+
+There are three ways to lay out the files.  The number of files makes no
+difference: one file, the standard input and the output of a command are
+laid out as each of the files is.
+
+=head2 Pages
+
+A file is divided into pages, which fill the width of the screen and go
+on below.  The next file starts below it, on a new row.
+
+    nup a b c
+
+        a1 a2
+        a3
+        b1 b2
+        c1 c2
+        c3
+
+=head2 A row for each file: -L
+
+With C<-L> (C<--lateral>), all the pages of a file are in one row, as
+high as the screen.  Scroll sideways to read on.  The next file is
+below.
+
+    nup -L a b c
+
+        a1 a2 a3 ->
+        b1 b2
+        c1 c2 c3 ->
+
+With the number of rows, as C<-C3,2>, the screen shows as many files,
+one above another, and they are scrolled sideways together: a text and its
+translation, or two versions of a book, can be read on one screen.
+
+    nup -L -C3,2 alice.en.txt alice.ja.txt
+
+=head2 A column for each file: -V
+
+With C<-V> (C<--parallel>), a file is one column, as long as the file,
+not divided into pages.  Scroll down to read on.  The next file is on the
+right.  It is good for comparing files, as a text and its translation.
+
+    nup -V a b c
+
+        a  b  c  ->
+        |  |  |
+        v  v  v
+
+With C<--paginate>, the columns are divided into pages, as high as the
+screen, and it is C<-L> with the rows and the columns exchanged.
+
+    nup -V --paginate a b c
+
+        a1 b1 c1 ->
+        a2 b2 c2
+        a3    c3
+
+=head2 The names and the numbers
+
+The name of the file is at the left of the top border, when there is more
+than one, and the page number at the right.  A triangle on each side
+tells where there is more: those of the name are for above and below,
+and those of the number for the left and the right.  It is filled when
+there is a page or a file in that direction, and open at the end.
+
+    ▴ file ▿              ◂ 2/12 ▸
+
+Without pages (C<-V>), the number is that of the file.
+
+=head2 The keys of less
+
+C<j> and C<k> move down and up, and C<h> and C<l> to the left and the right,
+by a page or a file.  See L</Keys> for all.
+
 =head1 OPTIONS
 
 =head2 General Options
@@ -154,17 +230,18 @@ Example:
 
 =item B<-V>, B<-->[B<no->]B<parallel>
 
-Show more than one file side by side: each file is a column of its
-own, without pages.  It does nothing for one file, the standard input
-or a command.
+Show each file in a column of its own, and the next one on the right.
+See L</LAYOUT>.
 
-Without this option, the files are shown one after another, each in
-pages of its own as a single file is, starting on a new row.  The name
-of each file is on the border; see C<--filename>.
+The screen shows as many columns as fit, but no more than the files, or
+the number given by C<-C>, and the others are seen by scrolling sideways.
+The files are not divided into pages, unless C<--paginate> is given.
+C<-L> makes no difference.
 
-Up to version 2.06, more than one file were always side by side.  To
-show them so by default, set it in C<NUP_OPTS>; C<--no-parallel> on the
-command line turns it off then:
+With C<-o> and C<-T>, which are not scrolled, the files which do not fit
+are below.
+
+C<--no-parallel> turns it off when it is in C<NUP_OPTS>:
 
     export NUP_OPTS=-V
 
@@ -177,11 +254,11 @@ Use C<--no-document> to disable.
 =for comment
 --fold is accepted as an undocumented alias for backward compatibility
 
-=item B<-F>, B<--no-paginate>
+=item B<-F>, B<-->[B<no->]B<paginate>
 
-Disable page mode.  Without pagination, the entire content is
-split evenly across columns.  Page mode is the default; use
-B<--paginate> to re-enable if needed.
+C<-F> or C<--no-paginate> disables page mode: the entire content is split
+evenly across columns.  Page mode is the default, but for C<-V>, whose
+columns are divided into pages by C<--paginate>.
 
 =item B<-A>, B<--auto-paginate>
 
@@ -191,87 +268,26 @@ where single-column page splitting wastes space.  Pages with rows
 (C<-C1,2>) are kept.  The border is not drawn
 then (C<none>), unless C<--bs> is given, and the text takes the whole width.
 
+It does nothing for more than one file: the border, which has the name
+of each file, is kept, and so are the pages.
+
 =item B<-L>, B<--lateral>
 
-Put all the pages in one row, however wide it becomes, instead of
-filling the screen with as many panes as fit and going on below.
-The row is as high as the screen, and it is seen by scrolling
-sideways in the pager.
+Put all the pages of a file in one row, however wide it becomes, and the
+next file below.  See L</LAYOUT>.
 
 The screen shows the same number of panes as without this option:
 as many as fit, or the number given by C<-C>.  With C<-C4>, four
 pages are on the screen at a time, each a quarter of it wide.
 
-The page number has a triangle on each side, as C<◂ 2/12 ▸>, which
-tells that the row can be scrolled in that direction: the triangle is
-filled when there is a page there, and open at the end of the row
-(C<◃ 1/12 ▸>).  They are the C<%L> and C<%R> of the C<--label> option
+The triangles on the sides of the page number are the C<%L> and C<%R> of the C<--label> option
 of C<ansicolumn>; give other marks by its C<--mark>
 (C<--ac --mark RIGHT=E<gt>E<gt> --mark RIGHT_END= -->).
 
 When the pager is C<less>, C<nup> adds
 C<< -S --shift=I<N> --rscroll=- >> to it, where I<N> is the width of
 a pane: the lines are not wrapped, and the right and left arrow keys
-move by one page.
-
-C<nup> also gives these keys to C<less> 661 or later:
-
-    , h left                     one page to the left
-    . l right                    one page to the right
-    space f                      the next screen
-    b                            the previous screen
-    < H g                        the left end of the row
-    > L G                        the right end of the row
-    j d ^D down return           the next file
-    k u ^U up                    the previous file
-    J                            the last file
-    K                            the first file
-
-A row has the height of the screen.  With more than one file, each has
-a row of its own, below that of the file before it, and the keys to go
-down and up move by the file, at the same place of the row.  A file
-with fewer pages may have none there: C<H> goes back to the left end.
-With one file or a command, there is nothing to go down to, and they do
-nothing.
-
-The name of the file has a triangle on each side in the same way, for
-the files above and below; see C<--filename>.
-
-The help of C<less> on C<h> and C<H> is then on no key, and C<g> and
-C<G> no longer go to the first and the last line; C<K> and C<J> do.
-A count before C<.> is taken for a decimal point of the number by
-C<less>; give it to the right arrow instead, as C<3> and the right
-arrow.
-
-The keys are put in the C<LESSKEY_CONTENT> environment variable.  When
-it is set, they are added after it, in a C<#command> section, so that
-they win over the same keys there and in F<~/.lesskey>; the other keys
-stay as they are.
-
-C<NUP_LESSKEY> gives the keys in place of those of C<nup>, in the
-same way, and they do not change with the panes or the C<less>.  Set
-it empty not to add any keys, and C<LESSKEY_CONTENT> is left as it
-is:
-
-    export NUP_LESSKEY=
-
-To write your own, these are the actions C<nup> uses, with three panes
-on the screen:
-
-    left-scroll           one page to the left
-    right-scroll          one page to the right
-    noaction \e)\e)\e)    the next screen
-    noaction \e(\e(\e(    the previous screen
-    no-scroll             the left end of the row
-    end-scroll            the right end of the row
-
-C<noaction> does nothing and then types the keys after it, here
-ESC-) or ESC-( three times.  It cannot type the arrow keys, so ESC-)
-and ESC-( are given the same actions as the right and left arrow.
-With C<less> 710 or later, C<right-limit-scroll>, which stops at the
-right end, is used in place of C<right-scroll>.  The keys are written
-in one line, joined by C<;>, as C<h left-scroll;l right-scroll;...>,
-and space is written C<\ >, a backslash and a space.
+move by one page.  See L</Keys> for the keys.
 
 The options are added to C<NUP_PAGER>, C<NUP_PAGE_PAGER> and
 C<--pager> as well when the command is C<less>; another pager is used
@@ -283,40 +299,31 @@ the screens are the same as without C<-L>.
 
     nup -L man perlfunc
     nup -L -C4 README.md
+    nup -L -C3,2 alice.en.txt alice.ja.txt
 
-With C<--parallel>, the files side by side go on to
-the right in the same way, instead of going on below: each file is a
-column of its own, without pages, and as many columns as without this
-option are on the screen.  The lines move up and down as usual, and
-only C<h>, C<l>, C<,>, C<.>, the arrow keys, ESC-( and ESC-), C<H>,
-C<L>, C<E<lt>> and C<E<gt>> are put in C<LESSKEY_CONTENT>, to move by one column and to
-the ends; C<g> and C<G> go to the first and the last line.
-
-    nup -L -V *.txt
+With rows (C<-R>, C<-C3,2>, C<-G>), a row is as high as the screen
+divided by the number of them, and the screen shows as many files.
+One file takes one of them.
 
 With C<--no-paginate> and one input, which has nothing to put on the
 right, and with C<-o>, which writes the pages as without it, this
-option is ignored.  It cannot be used with rows (C<-R>, C<-C2,2>,
-C<-G>) or PDF output (C<-T>).
-With C<-A>, when only one column fits, it is turned off, and the
+option is ignored.  It cannot be used with PDF output (C<-T>).
+With C<-A>, when only one column fits and no rows are given, it is turned off, and the
 page mode as well (C<MANPAGER='nup -A -L'>).  The pages are laid out
 once, for the height of the terminal at that time.
 
 =item B<-H>, B<-->[B<no->]B<filename>[=B<name>|B<path>]
 
 Show the name of each file at the left of the top border, when there is
-more than one: once for a page, or on each pane with C<--parallel> and
-C<--lateral>.  It is the name without the directories; C<--filename=path>
+more than one: once for a page, or on each pane with C<-V> and C<-L>.  It is the name without the directories; C<--filename=path>
 shows the path as it is given.  Enabled by default.  Use
 C<--no-filename> to disable.
 
 With a border style without the top line, as C<frame:bc>, the paths are
 in a line above the files side by side, and not shown otherwise.
 
-When the files are one after another, the name has a triangle on each
-side, as C<▴ file ▿>, which tells that there is more above or below: the
-triangle is filled when there is a page of the file or another file
-there, and open at the top and the bottom.  They are the C<%U> and C<%D>
+The triangles on the sides of the name are for the pages and the files
+above and below.  They are the C<%U> and C<%D>
 of the C<--label> option of C<ansicolumn>; give other marks by its
 C<--mark>.  They are not put with C<-o> and C<-T>.
 
@@ -350,7 +357,8 @@ future.
 
 =item B<-P> I<N>, B<--page>=I<N>
 
-Set the page height in lines.
+Set the page height in lines.  With C<-V>, it is used with
+C<--paginate>.
 
 =item B<-S> I<N>, B<--pane-width>=I<N>
 
@@ -498,8 +506,7 @@ C<--hi=gnu>, C<--no-hi>.
 Set the pager command. Default is C<NUP_PAGER> or C<less +Gg>.
 When page mode is active, C<NUP_PAGE_PAGER> takes precedence over
 C<NUP_PAGER>.
-The files side by side (C<-V>) have no pages, so C<nup> disables page mode
-and C<NUP_PAGE_PAGER> is not used there.
+It is not active with C<-V>, unless C<--paginate> is given.
 The C<PAGER> variable is not used to avoid an infinite loop when
 C<PAGER> is set to C<nup>.
 C<+Gg> makes C<less> read all input before displaying, so that the
@@ -638,18 +645,76 @@ variables for C<less> (see L</ENVIRONMENT>), and adds options to it
 for C<-L>.  Some of them need a recent version, and a patched build
 of C<less> does more for the pages of C<nup>.
 
+=head2 Keys
+
+C<nup> gives these keys to C<less> 661 or later.  The arrow keys do the
+same as C<h>, C<j>, C<k> and C<l>.
+
+                      pages       -L          -V          -V --paginate
+    j d ^D return     screen      next file   as usual    next page
+    k u ^U            screen      prev file   as usual    prev page
+    h ,               as usual    prev page   prev file   prev file
+    l .               as usual    next page   next file   next file
+    space f           as usual    right by    as usual    as usual
+    b                 as usual    left by     as usual    as usual
+    < H               as usual    left end    left end    left end
+    > L               as usual    right end   right end   right end
+    g                 as usual    left end    as usual    as usual
+    G                 as usual    right end   as usual    as usual
+    J                 last page   last file   as usual    last page
+    K                 first page  first file  as usual    first page
+
+With C<-L>, space and C<b> move by all the pages on the screen.  The keys
+to go down and up keep the place in the row: a file with fewer pages may
+have none there, and C<H> goes back to the left end.  With rows (C<-C3,2>),
+they move by one file.  When all the files are on the screen, there is
+nothing to go down to, and they do nothing.
+
+The help of C<less> on C<h> and C<H> is then on no key, and C<g> and
+C<G> no longer go to the first and the last line; C<K> and C<J> do.
+A count before C<.> is taken for a decimal point of the number by
+C<less>; give it to the right arrow instead, as C<3> and the right
+arrow.
+
 The pages fill the screen and go on below, and a line down would show
-them cut in the middle.  So C<j> and C<k>, the down and up arrows,
-C<d> and C<u>, C<^D> and C<^U>, and the return key
-move by the screen, as space and C<b> do, when the output has pages
-and the pager is C<less> 661 or later.  With rows (C<-C2,2>), they move
+them cut in the middle.  So C<j>, C<k> and the like move by the screen, as space and C<b>
+do.  C<e> and C<y> are left to move by the line.  With rows (C<-C2,2>), they move
 by the height of a pane, so that the lower pages come to the top.
 C<LESS_LINES> is set, unless it is set already, when the rows leave some
-lines of the screen, so that the pages stay in place.  C<J> and C<K> go to the
-last and the first page, as C<G> and C<g>.  The keys are put in
-C<LESSKEY_CONTENT>, in the way C<-L> does, and not when C<NUP_LESSKEY>
-is set.  Without pages (C<-F>, or the files side by side), they move
-by the line as usual.  C<e> and C<y> are left to move by the line.
+lines of the screen, so that the pages stay in place.
+
+The keys are put in the C<LESSKEY_CONTENT> environment variable.  When
+it is set, they are added after it, in a C<#command> section, so that
+they win over the same keys there and in F<~/.lesskey>; the other keys
+stay as they are.
+
+C<NUP_LESSKEY> gives the keys in place of those of C<nup>, in the
+same way, and they do not change with the panes or the C<less>.  Set
+it empty not to add any keys, and C<LESSKEY_CONTENT> is left as it
+is:
+
+    export NUP_LESSKEY=
+
+To write your own, these are the actions C<nup> uses, with three panes
+on the screen:
+
+    left-scroll           one page to the left
+    right-scroll          one page to the right
+    noaction \e)\e)\e)    the next screen
+    noaction \e(\e(\e(    the previous screen
+    no-scroll             the left end of the row
+    end-scroll            the right end of the row
+
+C<noaction> does nothing and then types the keys after it, here
+ESC-) or ESC-( three times.  It cannot type the arrow keys, so ESC-)
+and ESC-( are given the same actions as the right and left arrow.
+With C<less> 710 or later, C<right-limit-scroll>, which stops at the
+right end, is used in place of C<right-scroll>.  The keys are written
+in one line, joined by C<;>, as C<h left-scroll;l right-scroll;...>,
+and space is written C<\ >, a backslash and a space.
+
+C<NUP_LESSKEY> is for the row of C<-L> and C<-V>; when it is set, the keys
+of the pages without them are not added either.
 
 =head2 Versions
 
@@ -792,9 +857,8 @@ C<--pager> in L</"Pager Options">.
 
 =item C<NUP_LESSKEY>
 
-The keys that C<-L> gives to C<less>, in place of those of C<nup>.
-Empty for no keys.  See C<-L> in L</"General Options">.  When it is
-set, the keys of the pages without C<-L> are not added either.
+The keys that C<-L> and C<-V> give to C<less>, in place of those of C<nup>.
+Empty for no keys.  See L</Keys>.
 
 =item C<COLUMNS>, C<LINES>
 
@@ -857,7 +921,7 @@ Typical n-up usage:
     nup -L -C4 man perl        # four pages on the screen at a time
     nup file1.txt file2.txt    # view files one after another
     nup -V file1.txt file2.txt # view files side by side
-    nup -L -V *.txt            # files side by side, scrolled sideways
+    nup -V --paginate *.txt    # ... divided into pages
     nup -C2 -w 170 file.txt    # 2 columns, width 170
     nup -e ./script.sh         # force command mode for a file
     nup -o nup.pdf man nup     # print to PDF (requires ansi2pdf)
