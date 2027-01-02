@@ -564,6 +564,13 @@ sub has_label {
     join("\0", '', @_) =~ /\0--(?:page-)?label[=\0]\Q$pos\E=/i;
 }
 
+# The last of --folio and the boards among the options of ansicolumn,
+# or nothing when --no-folio comes after it
+sub folio {
+    my($last) = grep /^--(?:(?:no-)?folio|(?:white|black|green|slate)-board)(?:=|$)/, reverse @_;
+    defined $last && $last ne '--no-folio' ? $last : ();
+}
+
 sub finalize {
     my($mod, $argv) = @_;
     $config->configure('pass_through')->deal_with($argv,
@@ -740,9 +747,14 @@ sub finalize {
     # so it is not drawn (none), unless --bs is given, and its margin is
     # not taken (--inset=0), to use the whole width.  For files one after
     # another, it is drawn around each.
+    #
+    # The folios and the boards of ansicolumn have a border and a margin
+    # of their own, which are left to it.
+    my @folio        = folio(@passthru);
     my $single       = $auto && $cols <= 1 && !$lateral;
     my $no_page      = !$config->{paginate} || $single;
     my @border       = defined $config->{'border-style'} ? "--bs=$config->{'border-style'}"
+                     : @folio ? ()
                      : $single && !$one_by_one ? ('--bs=none', '--inset=0') : '--bs=heavy-box';
 
     # +Gg makes less read all the input first, so that the
@@ -958,8 +970,8 @@ sub finalize {
     undef $number if $single;    # always 1/1
     if (defined $name || defined $number and !$config->{geometry}) {
         my $top = 1;
-        if (defined $config->{'border-style'}) {
-            my %ac = ask_geometry(@border, '--border');
+        if (defined $config->{'border-style'} or @folio) {
+            my %ac = ask_geometry(@border, '--border', @folio);
             $top = $ac{top} // 1;
         }
         if (defined $name) {

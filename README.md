@@ -49,6 +49,8 @@ Version 2.08
      -o  --output=FILE      output file (PDF when it ends with .pdf)
          --pdf-opts=#       options for ansi2pdf (e.g., "-l 80")
          --geometry         print the size of the device and the panes
+         --folio[=#]        text on folios: light, dark, or a color
+         --no-folio         no folios
          --white-board      black on white board
          --black-board      white on black board
          --green-board      white on green board
@@ -414,9 +416,20 @@ by a page or a file.  See ["Keys"](#keys) for all.
     Enabled by default.  Use
     `--no-page-number` to disable.
 
+- **--folio**\[=_COLOR_\], **--no-folio**
+
+    Show the text on folios, the leaves of a book, with their margins and
+    without a border, as the option of [ansicolumn(1)](https://metacpan.org/pod/App%3A%3Aansicolumn).
+    _COLOR_ is `light`, `dark`, `white`, `black`, `green`, `slate`,
+    or a color as `ivory` or `#fffff0`.  Without it, the folios are the
+    opposite of the terminal.  The border style and the margin are those of
+    **ansicolumn**, unless `--bs` is given.  This option requires a version
+    of **ansicolumn** which has it.
+
 - **--white-board**, **--black-board**, **--green-board**, **--slate-board**
 
-    Predefined color schemes for board-style display.
+    Predefined color schemes for board-style display: the same as
+    `--folio` of the color.
 
 ## Text Conversion
 

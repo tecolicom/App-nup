@@ -61,6 +61,8 @@ Version 2.08
      -o  --output=FILE      output file (PDF when it ends with .pdf)
          --pdf-opts=#       options for ansi2pdf (e.g., "-l 80")
          --geometry         print the size of the device and the panes
+         --folio[=#]        text on folios: light, dark, or a color
+         --no-folio         no folios
          --white-board      black on white board
          --black-board      white on black board
          --green-board      white on green board
@@ -207,6 +209,7 @@ declare -A OPTS=(
     [     boundary |    :>up_opts # fold boundary     ]=
     [     colormap | cm :>up_opts # color mapping     ]=
     [  page-number |              # page number       ]=1
+    [        folio |    ?>up_opts # text on folios    ]=
     [  white-board |     >up_opts # black on white    ]=
     [  black-board |     >up_opts # white on black    ]=
     [  green-board |     >up_opts # white on green    ]=
@@ -917,9 +920,20 @@ the top line, as C<frame:bc>, it is in the middle of the bottom line.
 Enabled by default.  Use
 C<--no-page-number> to disable.
 
+=item B<--folio>[=I<COLOR>], B<--no-folio>
+
+Show the text on folios, the leaves of a book, with their margins and
+without a border, as the option of L<ansicolumn(1)|App::ansicolumn>.
+I<COLOR> is C<light>, C<dark>, C<white>, C<black>, C<green>, C<slate>,
+or a color as C<ivory> or C<#fffff0>.  Without it, the folios are the
+opposite of the terminal.  The border style and the margin are those of
+B<ansicolumn>, unless C<--bs> is given.  This option requires a version
+of B<ansicolumn> which has it.
+
 =item B<--white-board>, B<--black-board>, B<--green-board>, B<--slate-board>
 
-Predefined color schemes for board-style display.
+Predefined color schemes for board-style display: the same as
+C<--folio> of the color.
 
 =back
 

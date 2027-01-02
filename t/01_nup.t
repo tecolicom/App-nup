@@ -233,6 +233,13 @@ subtest 'border-style option' => sub {
     like $out, qr/--bs round-box/, 'border-style option';
 };
 
+subtest 'folio option' => sub {
+    like nup('--folio date'), qr/-Mup .*--folio .*-- date$/, 'folio';
+    like nup('--folio=ivory date'), qr/--folio=ivory /, 'folio with a color';
+    like nup('--no-folio date'), qr/--no-folio /, 'no-folio';
+    like nup('--folio cpanfile'), qr/--folio .*-- ansicolumn cpanfile$/, 'a file after the option';
+};
+
 subtest 'line-style option' => sub {
     my $out = nup('--ls=truncate date');
     like $out, qr/--ls truncate/, 'line-style option';

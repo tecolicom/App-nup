@@ -64,6 +64,28 @@ is(run('-Mup -C2 -R2 --no-pager -- true')->status, 0, '-C2 -R2 options work');
 # Test border-style option
 is(run('-Mup --bs=round-box --no-pager -- true')->status, 0, '--bs option works');
 
+# The border and the margin of the folios and the boards are left to
+# ansicolumn
+subtest 'folio' => sub {
+    my $opts = sub {
+        my $err = qx(optex -Mup --debug=1 --no-pager @_ -- true 2>&1);
+        $err =~ /'--(?:bs|inset)=/ ? 'given' : 'none';
+    };
+    for my $board (qw(white black green slate)) {
+        is $opts->("-C2 --$board-board"), 'none', "--$board-board";
+        is $opts->("-C1 --$board-board"), 'none', "--$board-board, one column";
+    }
+    is $opts->('-C2'), 'given', 'without it';
+    is $opts->('-C2 --white-board --bs=box'), 'given', '--bs given';
+
+    # an ansicolumn without --folio
+    return unless (qx(ansicolumn --folio --ask-geometry 2>/dev/null) // '') =~ /^top=/;
+    is $opts->('-C2 --folio'), 'none', '--folio';
+    is $opts->('-C1 --folio=ivory'), 'none', '--folio=COLOR, one column';
+    is $opts->('-C2 --folio --no-folio'), 'given', '--no-folio after it';
+    is $opts->('-C2 --no-folio --folio'), 'none', '--folio after --no-folio';
+};
+
 # Test line-style option
 is(run('-Mup --ls=truncate --no-pager -- true')->status, 0, '--ls=truncate works');
 is(run('-Mup --ls=wrap --no-pager -- true')->status, 0, '--ls=wrap works');
