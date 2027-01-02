@@ -573,7 +573,7 @@ sub folio {
 
 sub finalize {
     my($mod, $argv) = @_;
-    $config->configure('pass_through')->deal_with($argv,
+    $config->configure(qw(pass_through no_auto_abbrev))->deal_with($argv,
         'grid|G=s', 'pane-width|S=i', 'pane|C=s', 'row|R=i',
         'border-style|bs=s', 'paginate!',
         'auto-paginate|autopaginate|A!',
