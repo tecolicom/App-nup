@@ -180,6 +180,8 @@ subtest 'no-fold re-enables paginate' => sub {
 subtest 'auto-paginate option' => sub {
     my $out = nup('-A script/nup');
     like $out, qr/-A/, '-A passed to up.pm';
+    $out = nup('--no-auto-paginate script/nup');
+    like $out, qr/--no-auto-paginate/, '--no-auto-paginate passed to up.pm';
 };
 
 subtest 'auto command mode' => sub {

@@ -72,8 +72,10 @@ is(run('-Mup --ls=wrap --no-pager -- true')->status, 0, '--ls=wrap works');
 subtest 'pager environment' => sub {
     local $ENV{NUP_PAGER}      = q(perl -pe s/^/NORMAL:/);
     local $ENV{NUP_PAGE_PAGER} = q(perl -pe s/^/PAGE:/);
-    like(run('-Mup -- echo hello')->stdout, qr/^PAGE:/m,
+    like(run('-Mup -C2 -- echo hello')->stdout, qr/^PAGE:/m,
          'page mode uses NUP_PAGE_PAGER');
+    like(run('-Mup -C1 -- echo hello')->stdout, qr/^NORMAL:/m,
+         'one column uses NUP_PAGER');
     like(run('-Mup --no-paginate -- echo hello')->stdout, qr/^NORMAL:/m,
          'no-paginate mode uses NUP_PAGER');
     like(run(q(-Mup --pager='perl -pe s/^/CLI:/' -- echo hello))->stdout,
@@ -81,7 +83,7 @@ subtest 'pager environment' => sub {
     {
         local %ENV = %ENV;
         delete $ENV{NUP_PAGE_PAGER};
-        like(run('-Mup -- echo hello')->stdout, qr/^NORMAL:/m,
+        like(run('-Mup -C2 -- echo hello')->stdout, qr/^NORMAL:/m,
              'page mode falls back to NUP_PAGER');
     }
 };
@@ -94,12 +96,12 @@ subtest 'pager environment' => sub {
 subtest 'no erase line for a pager' => sub {
     local %ENV = %ENV;
     delete $ENV{ANSICOLOR_NO_RESET_EL};
-    like(run(q(-Mup --no-pager --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
+    like(run(q(-Mup -C2 --no-pager --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
          'erase line without a pager');
-    unlike(run(q(-Mup --pager=cat --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
+    unlike(run(q(-Mup -C2 --pager=cat --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
            'no erase line with a pager');
     local $ENV{ANSICOLOR_NO_RESET_EL} = 0;
-    like(run(q(-Mup --pager=cat --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
+    like(run(q(-Mup -C2 --pager=cat --cm BORDER=R/W -- echo hello))->stdout, qr/\e\[K/,
          'erase line with ANSICOLOR_NO_RESET_EL=0');
 };
 
@@ -266,8 +268,10 @@ SH
          qr/^KEYS: \Q$page_keys\E$/m, 'keys of the pages without --lateral');
     like(optex('-Mup', '-C2', '--no-paginate', @cmd)->run->stdout,
          qr/^KEYS: h noaction;H noaction$/m, 'only h and H without pages');
-    like(optex('-Mup', '-C1', '-A', @cmd)->run->stdout,
-         qr/^KEYS: h noaction;H noaction$/m, 'only h and H with one pane and --auto-paginate');
+    like(optex('-Mup', '-C1', @cmd)->run->stdout,
+         qr/^KEYS: h noaction;H noaction$/m, 'only h and H with one pane');
+    like(optex('-Mup', '-C1', '--no-auto-paginate', @cmd)->run->stdout,
+         qr/^KEYS: \Q$page_keys\E$/m, 'keys of the pages with one pane and --no-auto-paginate');
     # With rows, the keys to go down and up move by the height of a
     # pane, and the screen of less is made as high as the rows, by
     # LESS_LINES, when they do not fill it
@@ -332,17 +336,17 @@ SH
         # NUP_LESSKEY gives the keys in place of those of nup, and
         # an empty one gives none, leaving LESSKEY_CONTENT as it is
         local $ENV{NUP_LESSKEY} = 'y quit';
-        like(optex('-Mup', '--lateral', @cmd)->run->stdout,
+        like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
              qr/^KEYS: y quit$/m, 'keys of NUP_LESSKEY');
         local $ENV{LESSKEY_CONTENT} = 'x quit';
-        like(optex('-Mup', '--lateral', @cmd)->run->stdout,
+        like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
              qr/^KEYS: x quit\n#command\ny quit$/m,
              'keys of NUP_LESSKEY are added to LESSKEY_CONTENT');
         $ENV{NUP_LESSKEY} = '';
-        like(optex('-Mup', '--lateral', @cmd)->run->stdout,
+        like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
              qr/^KEYS: x quit$/m, 'LESSKEY_CONTENT is kept with empty NUP_LESSKEY');
         delete $ENV{LESSKEY_CONTENT};
-        like(optex('-Mup', '--lateral', @cmd)->run->stdout,
+        like(optex('-Mup', '--lateral', '-S20', @cmd)->run->stdout,
              qr/^KEYS: $/m, 'no keys with empty NUP_LESSKEY');
     }
     # A less of 710 or later stops the right arrow at the right end,
@@ -388,7 +392,7 @@ SH
         $ENV{FAKE_LESS} = '713x align-shift';
         is($args->('-C2'), '--file-size', 'align-record: not with a less without it');
     }
-    like(optex('-Mup', '-L', "--pager=$bin/less -R", @cmd)->run->stdout,
+    like(optex('-Mup', '--no-auto-paginate', '-L', "--pager=$bin/less -R", @cmd)->run->stdout,
          qr/^ARGS: -R -S --shift=@{[ $fit->(85) ]} --rscroll=-$/m,
          '-L, less given by --pager with a path, default pane width');
     # +Gg of the default pager is left out: g and G are keys of the
@@ -572,6 +576,11 @@ subtest 'panes marked on paper' => sub {
     my $tty = optex('-Mup', '-C2', '--pager', "cat > $dir/in.txt", '--', 'echo', 'hello')->run;
     like   $read->(), qr/hello/, 'to the pager';
     unlike $read->(), qr/\e\]7772;/, 'no mark on the terminal';
+
+    # one column on paper has the pages, unless -A is given
+    my $one = sub { run_apart("-Mup --dryrun -C1 -T a4 -o x.pdf @_ -- ansicolumn FILE")->stdout };
+    unlike $one->(), qr/--no-page /, 'pages in one column';
+    like   $one->('-A'), qr/--no-page /, 'no pages with -A';
 };
 
 # --highlight gives ansicolumn the option to read the files through
@@ -610,7 +619,7 @@ subtest 'highlight' => sub {
     unlike run("-Mup '--highlight=a b' --no-pager -- ansicolumn FILE")->stdout,
         qr/highlight/, 'not a name';
     like run('-Mup --highlight=pandoc --no-pager -- ansicolumn FILE -w 100')->stdout,
-        qr/\A\[--highlight=pandoc\]\[--bs=.*\[-w100\]\[-C1\]\[FILE\]\z/,
+        qr/\A\[--highlight=pandoc\]\[--bs=.*\[-w100\]\[-C1\]\[--no-page\]\[FILE\]\z/,
         'ansicolumn gets --highlight, and the panes in -w of it';
     like run('-Mup --highlight=gnu --no-pager -- ansicolumn FILE')->stdout,
         qr/\A\[--highlight=gnu\]/, 'the name is given as it is';
@@ -685,9 +694,9 @@ subtest 'auto-paginate with lateral' => sub {
     $r = run_apart('-Mup --debug=1 --dryrun -A -L -w 200 -- ansicolumn FILE');
     like $r->stderr, qr/^debug: paginate=1 \(--lateral\) lateral=1 /m,
         'two columns: -L is kept';
-    $r = run_apart('-Mup --debug=1 --dryrun -L -w 80 -- ansicolumn FILE');
+    $r = run_apart('-Mup --debug=1 --dryrun --no-auto-paginate -L -w 80 -- ansicolumn FILE');
     like $r->stderr, qr/^debug: paginate=1 \(--lateral\) lateral=1 /m,
-        'without -A: -L is kept in one column';
+        '--no-auto-paginate: -L is kept in one column';
 };
 
 # -A with one column: no pages, and no border of the panes either
@@ -699,20 +708,42 @@ subtest 'auto-paginate without border' => sub {
     like $r->stdout, qr/ --bs=round-box /, 'one column: --bs given is used';
     $r = run_apart('-Mup --dryrun -A -w 200 -- ansicolumn FILE');
     like $r->stdout, qr/ --bs=heavy-box /, 'two columns: the border is heavy-box';
-    $r = run_apart('-Mup --dryrun -C1 -w 80 -- ansicolumn FILE');
-    like $r->stdout, qr/ --bs=heavy-box /, 'one column without -A: the border is heavy-box';
+    $r = run_apart('-Mup --dryrun -w 80 --number-label=%n/%N -- ansicolumn FILE');
+    like $r->stdout, qr/ --bs=none .*--no-page /, '-A is the default';
+    unlike $r->stdout, qr{%n/%N}, '... without the number of the page';
+    $r = run_apart('-Mup --dryrun --no-auto-paginate -w 80 --number-label=%n/%N -- ansicolumn FILE');
+    like $r->stdout, qr/ --bs=heavy-box /, 'one column with --no-auto-paginate: the border is heavy-box';
+    like $r->stdout, qr{%n/%N}, '... with the number';
+    unlike $r->stdout, qr/--no-page /, '... and the pages';
 };
 
-# -A does nothing for files one after another (--no-parallel, by nup):
-# without the border and the pages, nothing would tell where a file ends
+# files one after another (--no-parallel, by nup) in one column: no
+# pages, but a border around each file, which tells where it ends
 subtest 'auto-paginate with files one after another' => sub {
-    my $r = run_apart('-Mup --debug=1 --dryrun -A -w 80 --no-parallel -- ansicolumn FILE FILE');
-    like $r->stderr, qr/^debug: paginate=1 /m, 'one column: the pages are kept';
-    like $r->stdout, qr/ --bs=heavy-box /, '... with the border';
-    unlike $r->stdout, qr/--no-page/, '... and ansicolumn makes the pages';
-    $r = run_apart('-Mup --debug=1 --dryrun -A -L -w 80 --no-parallel -- ansicolumn FILE FILE');
+    my $r = run_apart('-Mup --debug=1 --dryrun -w 80 --no-parallel --name-label=%f --number-label=%n/%N -- ansicolumn FILE FILE');
+    like $r->stderr, qr/^debug: paginate=0 /m, 'one column: no pages';
+    like $r->stdout, qr/ --bs=heavy-box .*--no-page /, '... with the border';
+    like $r->stdout, qr/%f/, '... and the name';
+    unlike $r->stdout, qr{%n/%N}, '... without the number of the page';
+    $r = run_apart('-Mup --debug=1 --dryrun --no-auto-paginate -w 80 --no-parallel -- ansicolumn FILE FILE');
+    like $r->stderr, qr/^debug: paginate=1 /m, '--no-auto-paginate: the pages are kept';
+    $r = run_apart('-Mup --debug=1 --dryrun -L -w 80 --no-parallel -- ansicolumn FILE FILE');
     like $r->stderr, qr/^debug: paginate=1 \(--lateral\) lateral=1 /m, '-L is kept';
     unlike $r->stdout, qr/--mark LEFT_END= /, '... with the marks';
+
+    my $dir = File::Temp::tempdir(CLEANUP => 1);
+    for my $n (qw(a b)) {
+        open my $fh, '>', "$dir/$n" or die;
+        print $fh "$n$_\n" for 1 .. 40;
+    }
+    my $out = optex('-Mup', '--no-pager', '-C1', '-w40', '--no-parallel',
+                    '--', 'ansicolumn', "$dir/a", "$dir/b")->run->stdout;
+    is $out =~ tr/\n//, 84, 'each file in a border as long as it';
+    for ('-P 10', '-P10', '--page=10') {
+        $r = run_apart("-Mup --dryrun -w 80 $_ -- ansicolumn FILE");
+        like   $r->stdout, qr/ --bs=heavy-box /, "$_: the border";
+        unlike $r->stdout, qr/--no-page /, "$_: the pages";
+    }
 };
 
 # -V: each file is a column, and with pages they go on below
@@ -768,7 +799,7 @@ subtest 'numbers of panes' => sub {
     }
     unlike run_apart('-Mup --dryrun -C2,2 -V --files=2 --lateral -- ansicolumn FILE FILE')->stderr,
         qr/cannot/, 'rows with -V --lateral';
-    like run_apart('-Mup --dryrun -L --fillup=page -- ansicolumn FILE')->stdout, qr/--fillup=pane /,
+    like run_apart('-Mup --dryrun -L -C2 --fillup=page -- ansicolumn FILE')->stdout, qr/--fillup=pane /,
         '--lateral: the row is not filled to its end';
 };
 

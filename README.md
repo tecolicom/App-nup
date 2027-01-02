@@ -22,7 +22,7 @@ Version 2.08
      -D  --document         document mode (default: on)
          --paginate         divide the columns of -V into pages
      -F  --no-paginate      disable page mode
-     -A  --auto-paginate    auto disable page mode for single column
+     -A  --auto-paginate    no pages in a single column (default: on)
      -L  --lateral          each file in a row, the next one below
      -H  --filename[=path]  file name, or path, on border (default: on)
      -C  --pane=#[,#]       number of columns, and rows (e.g., 2,2)
@@ -246,16 +246,19 @@ by a page or a file.  See ["Keys"](#keys) for all.
     evenly across columns.  Page mode is the default, but for `-V`, whose
     columns are divided into pages by `--paginate`.
 
-- **-A**, **--auto-paginate**
+- **-A**, **--**\[**no-**\]**auto-paginate**
 
     Automatically disable page mode when only one column fits the
-    terminal.  This is useful when using `nup` as `MANPAGER`,
-    where single-column page splitting wastes space.  Pages with rows
-    (`-C1,2`) are kept.  The border is not drawn
-    then (`none`), unless `--bs` is given, and the text takes the whole width.
+    terminal, where the pages waste space.  Enabled by default; use
+    `--no-auto-paginate` to divide a single column into pages.
 
-    It does nothing for more than one file: the border, which has the name
-    of each file, is kept, and so are the pages.
+    The border is not drawn then (`none`), unless `--bs` is given, and
+    the text takes the whole width.  With more than one file, the border is
+    drawn around each file, as long as the file, with its name on the top.
+
+    The pages are kept with rows (`-C1,2`) or the height of a page (`-P`),
+    for more than one file with `-L`, and on paper (`-T`) unless `-A` is given.  `-V` is not changed
+    for more than one file.
 
 - **-L**, **--lateral**
 
@@ -294,8 +297,8 @@ by a page or a file.  See ["Keys"](#keys) for all.
     With `--no-paginate` and one input, which has nothing to put on the
     right, and with `-o`, which writes the pages as without it, this
     option is ignored.  It cannot be used with PDF output (`-T`).
-    With `-A`, when only one column fits and no rows are given, it is turned off, and the
-    page mode as well (`MANPAGER='nup -A -L'`).  The pages are laid out
+    For one file, when only one column fits and neither rows nor `-P` are given, it is turned off, and the
+    page mode as well, unless `--no-auto-paginate` is given (`MANPAGER='nup -L'`).  The pages are laid out
     once, for the height of the terminal at that time.
 
 - **-H**, **--**\[**no-**\]**filename**\[=**name**|**path**\]
@@ -372,7 +375,7 @@ by a page or a file.  See ["Keys"](#keys) for all.
 - **--bs**=_STYLE_, **--border-style**=_STYLE_
 
     Set the border style. Default is `heavy-box`, and `none` with
-    `-A` in one column.  A style may be followed by the parts to draw,
+    one file in one column (`-A`).  A style may be followed by the parts to draw,
     as `frame:bc` (the bottom line and the lines between the panes); see [ansicolumn(1)](https://metacpan.org/pod/App%3A%3Aansicolumn).
     The margin between the border and the text is not a part of the style:
     give `--inset` to **ansicolumn**, as `--ac=--inset=0` for no margin.
@@ -885,7 +888,7 @@ Typical n-up usage:
 
 Using `nup` as a `MANPAGER`:
 
-    export MANPAGER="nup -A"
+    export MANPAGER="nup"
 
 # INSTALLATION
 

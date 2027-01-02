@@ -94,7 +94,7 @@ terminal width by this value.
 =item B<--bs>=I<STYLE>, B<--border-style>=I<STYLE>
 
 Set the border style for ansicolumn.  Default is C<heavy-box>, and
-C<none> with C<-A> in one column.
+C<none> for one file in one column (C<-A>).
 See L<App::ansicolumn> for available styles.
 
 =item B<--no-paginate>
@@ -121,12 +121,16 @@ C<--label> of L<App::ansicolumn>, as C<%n/%N>.  It is at the right of the
 top line, or in the middle of the bottom line when the border style has
 no top line.  The L<nup> command gives it.
 
-=item B<-A>, B<--auto-paginate>
+=item B<-A>, B<-->[B<no->]B<auto-paginate>
 
 Automatically disable page mode when only one column fits the
 terminal.  The border is not drawn then (C<none>), unless
-C<--bs> is given, and the text takes the whole width.  It does nothing
-for more than one file (C<--no-parallel>, or C<-V> without C<--files=1>).
+C<--bs> is given, and the text takes the whole width.  For files one
+after another (C<--no-parallel>), the border is drawn around each file,
+and C<--lateral> keeps the pages.  It does nothing with the number of
+rows or the height of a page (C<-P>), nor for more than one file side by
+side (C<-V> without C<--files=1>).  Enabled by default,
+but not on paper (C<--device>).
 
 =item B<--files>=I<N>
 
@@ -565,7 +569,7 @@ sub finalize {
     $config->configure('pass_through')->deal_with($argv,
         'grid|G=s', 'pane-width|S=i', 'pane|C=s', 'row|R=i',
         'border-style|bs=s', 'paginate!',
-        'auto-paginate|autopaginate|A',
+        'auto-paginate|autopaginate|A!',
         'lateral|L!',
         'pager:s', 'no-pager|nopager',
         'device|T=s', 'output|o=s',
@@ -709,32 +713,37 @@ sub finalize {
     ## Pager
     ##
 
-    # -A is not for more than one file (nup gives --no-parallel for those
-    # one after another): the border has their names, and without it
-    # nothing would tell where a file ends
-    my $auto = $config->{'auto-paginate'}
+    # -A is the default, but on paper, which has pages of its own.  It is
+    # not for more than one file side by side, nor with the height of a
+    # page (-P) or the number of rows, which are for the pages.
+    my $page_given = defined $rows
+        || grep { defined take_option([ @$_ ], 'P', 'page') } @lists;
+    my $auto = ($config->{'auto-paginate'} // !$ansi2pdf)
         && !($side_by_side && $files != 1)
-        && !grep { $_ eq '--no-parallel' } @passthru;
+        && !$page_given;
+
+    # files one after another (nup gives --no-parallel for them): each is
+    # in a border of its own, which has its name and tells where it ends
+    my $one_by_one = grep { $_ eq '--no-parallel' } @passthru;
 
     # -A with --lateral: one column has nothing to put on the right, and
     # --lateral is turned off, so that -A takes the pages away.  The
     # marks of the ends of the row (%L and %R of a label) are taken
-    # away as well (MANPAGER='nup -A -L').  Not with the number of rows,
-    # which is for the pages.
-    if ($lateral and $auto and $cols <= 1 and !defined $rows) {
+    # away as well (MANPAGER='nup -L').  Not for files one after
+    # another, each of which is a row.
+    if ($lateral and $auto and $cols <= 1 and !$one_by_one) {
         $lateral = undef;
         push @passthru, '--mark', 'LEFT_END=', '--mark', 'RIGHT_END=';
     }
 
-    # -A with one column: no pages (unless the number of rows is given,
-    # which is for the pages), and nothing for the border to part,
+    # -A with one column: no pages, and nothing for the border to part,
     # so it is not drawn (none), unless --bs is given, and its margin is
-    # not taken (--inset=0), to use the whole width
-    my $single       = $auto && $cols <= 1 && !$lateral
-                       && !defined $rows;
+    # not taken (--inset=0), to use the whole width.  For files one after
+    # another, it is drawn around each.
+    my $single       = $auto && $cols <= 1 && !$lateral;
     my $no_page      = !$config->{paginate} || $single;
     my @border       = defined $config->{'border-style'} ? "--bs=$config->{'border-style'}"
-                     : $single ? ('--bs=none', '--inset=0') : '--bs=heavy-box';
+                     : $single && !$one_by_one ? ('--bs=none', '--inset=0') : '--bs=heavy-box';
 
     # +Gg makes less read all the input first, so that the
     # percentage works.  less 590 has --file-size for this, but the
@@ -946,6 +955,7 @@ sub finalize {
     # names of files side by side are in the header of ansicolumn.
     # ansicolumn is asked only for a style of the user.
     my($name, $number) = @$config{qw(name-label number-label)};
+    undef $number if $single;    # always 1/1
     if (defined $name || defined $number and !$config->{geometry}) {
         my $top = 1;
         if (defined $config->{'border-style'}) {
